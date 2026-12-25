@@ -1,4 +1,4 @@
-<!--本页面文件部分内容提取自灯大固件-->
+<!--Parts of this page are taken from the "Deng Da" firmware-->
 <!DOCTYPE html>
 <html>
 <head>
@@ -157,10 +157,10 @@ function getHash(){
                                     <div class="row-fluid">
                                         <div id="tabMenu" class="submenuBlock"></div>
                                         <div class="alert alert-info" style="margin: 10px;">
-                          注意:SQM会自动设置相应的HWNAT规则，请勿自行调整WAN页面的HWNAT选项造成流控失效</br>
-				因7621性能所限,大于500M宽带谨慎开启QOS！</br>
-            通过SQM_QoS您可以：对指定接口流量整形,例如自定义5G访客网络。其他接口如5G主接口不会受到影响。</br>
-                                       访客网络接口名称视机型而定，5G访客：ra1(或rai1） 2.4G访客rax1(或ra1)。
+                          Note: SQM sets the matching HWNAT rules automatically. Do not change the HWNAT option on the WAN page, or traffic shaping will stop working.</br>
+				Because of MT7621 performance limits, enable QoS with caution on connections faster than 500 Mbps!</br>
+            SQM QoS can shape traffic on a specific interface, for example a custom 5G guest network. Other interfaces, such as the main 5G one, are not affected.</br>
+                                       Guest interface names depend on the model. 5G guest: ra1 (or rai1), 2.4G guest: rax1 (or ra1).
                                         </div>
                                    </div>
 
@@ -174,7 +174,7 @@ function getHash(){
                                             </td>
                                             </tr>
                                             <tr>
-                                                <th>启用SQM</th>
+                                                <th>Enable SQM</th>
                                                 <td colspan="2">
                                                     <div class="main_itoggle">
                                                         <div id="sqm_enable_on_of">
@@ -190,27 +190,27 @@ function getHash(){
                                                 </td>
                                             </tr>
                                               <tr>
-                                            <th>流控对象</th>
+                                            <th>Shaping Target</th>
                                             <td>
                                                 <select name="sqm_flag" class="input">
-                                                    <option value="1" <% nvram_match_x("", "sqm_flag", "1", "selected"); %>>仅有线到外网</option>
-                                                    <option value="2" <% nvram_match_x("", "sqm_flag", "2", "selected"); %>>仅无线到外网</option>
-                                                    <option value="3" <% nvram_match_x("", "sqm_flag", "3", "selected"); %>>有线到外网+无线到外网</option>
-                                                    <option value="4" <% nvram_match_x("", "sqm_flag", "4", "selected"); %>>自定义接口</option>
+                                                    <option value="1" <% nvram_match_x("", "sqm_flag", "1", "selected"); %>>Wired to WAN only</option>
+                                                    <option value="2" <% nvram_match_x("", "sqm_flag", "2", "selected"); %>>Wireless to WAN only</option>
+                                                    <option value="3" <% nvram_match_x("", "sqm_flag", "3", "selected"); %>>Wired to WAN + Wireless to WAN</option>
+                                                    <option value="4" <% nvram_match_x("", "sqm_flag", "4", "selected"); %>>Custom Interface</option>
                                                 </select>
                                             </td>
                                         </tr>
                                             <tr>
-                                                <th>自定义接口</th>
+                                                <th>Custom Interface</th>
                                                 <td>
                                                     <input type="text" maxlength="10" class="input" size="10" name="sqm_active" value="<% nvram_get_x("","sqm_active"); %>"/>
                                                 </td>
                                                 <td>
-                                                    &nbsp;<span style="color:#888;">上项菜单需选择“自定义接口“ 可填写例如:ra0</span>
+                                                    &nbsp;<span style="color:#888;">Select "Custom Interface" in the menu above. Example: ra0</span>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th>队列规则</th>
+                                                <th>Queue Discipline</th>
                                                 <td>
                                                     <select name="sqm_qdisc" class="input">
                                                         <option value="fq_codel" <% nvram_match_x("","sqm_qdisc", "fq_codel","selected"); %>>fq_codel (*)</option>
@@ -221,7 +221,7 @@ function getHash(){
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th>队列脚本</th>
+                                                <th>Queue Script</th>
                                                 <td>
                                                     <select name="sqm_script" class="input">
                                                         <option value="simple.qos" <% nvram_match_x("","sqm_script", "simple.qos","selected"); %>>simple (*)</option>
@@ -233,25 +233,25 @@ function getHash(){
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th width="32%">宽带下载速度 (<span class="label label-info">kbit/s</span>)</th>
+                                                <th width="32%">Download Speed (<span class="label label-info">kbit/s</span>)</th>
                                                 <td>
                                                     <input type="text" maxlength="10" class="input" size="10" id="sqm_down_speed" name="sqm_down_speed" value="<% nvram_get_x("","sqm_down_speed"); %>"/>
                                                 </td>
                                                 <td>
-                                                    <a href="#bw_calc_dialog" class="btn btn-info" data-toggle="modal">速度计算器</a>
+                                                    <a href="#bw_calc_dialog" class="btn btn-info" data-toggle="modal">Speed Calculator</a>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th width="32%">宽带上传速度 (<span class="label label-info">kbit/s</span>)</th>
+                                                <th width="32%">Upload Speed (<span class="label label-info">kbit/s</span>)</th>
                                                 <td>
                                                     <input type="text" maxlength="10" class="input" size="10" id="sqm_up_speed" name="sqm_up_speed" value="<% nvram_get_x("","sqm_up_speed"); %>"/>
                                                 </td>
                                                 <td>
-                                                    &nbsp;<span style="color:#888;">测速的80-95％，1 Mbps = 1024 kbit/s 需填写小于下载速度的值</span>
+                                                    &nbsp;<span style="color:#888;">80-95% of the measured speed, 1 Mbps = 1024 kbit/s. Must be lower than the download speed</span>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th>启用日志</th>
+                                                <th>Enable Logging</th>
                                                 <td>
                                                     <div class="main_itoggle">
                                                         <div id="sqm_debug_log_on_of">
@@ -270,7 +270,7 @@ function getHash(){
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th>日志等级</th>
+                                                <th>Log Level</th>
                                                 <td>
                                                     <select name="sqm_log_level" class="input">
                                                         <option value="0" <% nvram_match_x("","sqm_log_level", "0","selected"); %>>silent</option>
@@ -282,7 +282,7 @@ function getHash(){
                                                     </select>
                                                 </td>
                                                 <td>
-                                                    &nbsp;<span style="color:#888;">仅调试时启用debug/trace</span>
+                                                    &nbsp;<span style="color:#888;">Use debug/trace only for troubleshooting</span>
                                                 </td>
                                             </tr>
                 </table>
@@ -315,22 +315,22 @@ function getHash(){
                 <button type="button" class="close" data-dismiss="modal">
                     <span aria-hidden="true">&times;</span>
                 </button>
-                <h4 class="modal-title">SQM QoS 速度计算器</h4>
+                <h4 class="modal-title">SQM QoS Speed Calculator</h4>
             </div>
             <div class="modal-body">
                 <div>
-                    <span style="display: inline-block; width:68px;">带宽</span>:<input type="text" class="span2" style="margin: 1px 5px;" id="bw_in_Mbps" value="10">Mbps
+                    <span style="display: inline-block; width:68px;">Bandwidth</span>:<input type="text" class="span2" style="margin: 1px 5px;" id="bw_in_Mbps" value="10">Mbps
                 </div>
                 <div>
-                    <span style="display: inline-block; width:68px;">百分比</span>:<input type="text" class="span2" style="margin: 1px 5px;" id="bw_percent" value="95"> %
+                    <span style="display: inline-block; width:68px;">Percent</span>:<input type="text" class="span2" style="margin: 1px 5px;" id="bw_percent" value="95"> %
                 </div>
                 <div>
-                    <span style="display: inline-block; width:68px;">结果</span>:<input type="text" readonly class="span2" style="margin: 1px 5px;" id="bw_result" value=""> kbit/s
+                    <span style="display: inline-block; width:68px;">Result</span>:<input type="text" readonly class="span2" style="margin: 1px 5px;" id="bw_result" value=""> kbit/s
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" id="bw_set_down_action" class="btn btn-primary">设置下载速度</button>
-                <button type="button" id="bw_set_up_action" class="btn btn-primary">设置上传速度</button>
+                <button type="button" id="bw_set_down_action" class="btn btn-primary">Set Download Speed</button>
+                <button type="button" id="bw_set_up_action" class="btn btn-primary">Set Upload Speed</button>
             </div>
         </div>
     </div>

@@ -24,7 +24,7 @@ check_net()
 		return 1
 	else
 		return 2
-		logger -t "frp" "检测到互联网未能成功访问,稍后再尝试启动frp"
+		logger -t "frp" "No internet access detected, will try to start frp later"
 	fi
 }
 
@@ -35,8 +35,8 @@ frp_start ()
 	cat >> /etc/storage/cron/crontabs/$http_username << EOF
 */1 * * * * /bin/sh /usr/bin/frp.sh C >/dev/null 2>&1
 EOF
-	[ ! -z "`pidof frpc`" ] && logger -t "frp" "frpc启动成功"
-	[ ! -z "`pidof frps`" ] && logger -t "frp" "frps启动成功"
+	[ ! -z "`pidof frpc`" ] && logger -t "frp" "frpc started"
+	[ ! -z "`pidof frps`" ] && logger -t "frp" "frps started"
 }
 
 frp_close () 
@@ -44,13 +44,13 @@ frp_close ()
 	if [ "$frpc_enable" = "0" ]; then
 		if [ ! -z "`pidof frpc`" ]; then
 		killall -9 frpc frp_script.sh
-		[ -z "`pidof frpc`" ] && logger -t "frp" "已停止 frpc"
+		[ -z "`pidof frpc`" ] && logger -t "frp" "frpc stopped"
 	    fi
 	fi
 	if [ "$frps_enable" = "0" ]; then
 		if [ ! -z "`pidof frps`" ]; then
 		killall -9 frps frp_script.sh
-		[ -z "`pidof frps`" ] && logger -t "frp" "已停止 frps"
+		[ -z "`pidof frps`" ] && logger -t "frp" "frps stopped"
 	    fi
 	fi
 	if [ "$frpc_enable" = "0" ] && [ "$frps_enable" = "0" ]; then

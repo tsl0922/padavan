@@ -1,7 +1,7 @@
 #!/bin/sh
 
 start_ald() {
-   logger -t "阿里云盘" "正在启动..."
+   logger -t "Aliyun Drive" "Starting..."
    NAME=aliyundrive-webdav
    enable=$(nvram get aliyundrive_enable)
    case "$enable" in
@@ -46,7 +46,7 @@ start_ald() {
 kill_ald() {
 	aliyundrive_process=$(pidof aliyundrive-webdav)
 	if [ -n "$aliyundrive_process" ]; then
-		logger -t "阿里云盘" "关闭进程..."
+		logger -t "Aliyun Drive" "Stopping the process..."
 		killall aliyundrive-webdav >/dev/null 2>&1
 		kill -9 "$aliyundrive_process" >/dev/null 2>&1
 	fi

@@ -73,7 +73,7 @@ Read_ini () {
 
 Check_md5 () {
     # 【检测某些文件是否变动】
-    echo "smartdns：" "Enter Check_md5"
+    echo "smartdns:" "Enter Check_md5"
     
     local files="$storage_Path/smartdns_*.sh"
     local md5="$storage_Path/smartdns.md5"
@@ -90,14 +90,14 @@ Check_md5 () {
     [ "$status" = 1 ] && cat $new_md5 > $md5  \
     && mtd_storage.sh save >/dev/null 2>&1
     
-    echo "smartdns：" "Leave Check_md5"
+    echo "smartdns:" "Leave Check_md5"
 }
 
 
 Check_ss(){
     if [ -s /etc_ro/ss_ip.sh ] ; then
         if [ $(nvram get ss_enable) = 1 ] && [ $(nvram get ss_run_mode) = "router" ] && [ $(nvram get pdnsd_enable) = 0 ] ; then
-            logger -t "SmartDNS" "系统检测到SS模式为绕过大陆模式，并且启用了pdnsd,请先调整SS解析使用SmartDNS+手动配置模式！程序将退出。"
+            logger -t "SmartDNS" "SS is in bypass mainland China mode with pdnsd enabled. First set SS resolution to SmartDNS + manual configuration! Exiting."
             nvram set sdns_enable=0
             exit 0
         fi
@@ -234,13 +234,13 @@ Get_sdns_conf () {
     done
     if [ "$ss_white" = "1" ] && [ -f "$chn_Route" ] ; then
         :>/tmp/whitelist.conf
-        logger -t "SmartDNS" "开始处理白名单IP"
+        logger -t "SmartDNS" "Processing whitelist IPs"
         awk '{printf("whitelist-ip %s\n", $1, $1 )}' "$chn_Route" >> /tmp/whitelist.conf
         echo "conf-file /tmp/whitelist.conf" >> "$smartdns_tmp_Conf"
     fi
     if [ "$ss_black" = "1" ] && [ -f "$chn_Route" ] ; then
         :>/tmp/blacklist.conf
-        logger -t "SmartDNS" "开始处理黑名单IP"
+        logger -t "SmartDNS" "Processing blacklist IPs"
         awk '{printf("blacklist-ip %s\n", $1, $1 )}' "$chn_Route" >> /tmp/blacklist.conf
         echo "conf-file /tmp/blacklist.conf" >> "$smartdns_tmp_Conf"
     fi
@@ -318,7 +318,7 @@ Change_adbyby () {
         if [ $(nvram get adbyby_add) = 1 ] && [ "$hosts_type" != "Dnsmasq" ]; then
             nvram set adbyby_add=0
             /usr/bin/adbyby.sh switch
-            logger -t "SmartDNS" "DNS 去广告规则: SmartDNS ⇒ Dnsmasq"
+            logger -t "SmartDNS" "DNS ad-blocking rules: SmartDNS => Dnsmasq"
             hosts_type="Dnsmasq"
         fi
         ;;
@@ -327,7 +327,7 @@ Change_adbyby () {
             if [ "$sdns_port" = "53" ] || [ $(nvram get adbyby_add) = 1 ] || [ "$snds_redirect" = "2" ] ; then
                 nvram set adbyby_add=1
                 /usr/bin/adbyby.sh switch
-                logger -t "SmartDNS" "DNS 去广告规则: Dnsmasq ⇒ SmartDNS"
+                logger -t "SmartDNS" "DNS ad-blocking rules: Dnsmasq => SmartDNS"
                 hosts_type="SmartDNS"
             fi
         fi
@@ -345,25 +345,25 @@ Change_dnsmasq () {
         sed -i '/server=127.0.0.1#'"$sdns_portd"'/d' "$dnsmasq_Conf"
         sed -i '/port=0/d' "$dnsmasq_Conf"
         if [ "$sdns_enable" = 0 ] ; then
-            [ "$sdns_ported" = "53" ] && logger -t "SmartDNS" "已启用 dnsmasq 域名解析（DNS）功能" 
-            [ "$snds_redirected" = "1" ] && logger -t "SmartDNS" "删除 dnsmasq 上游服务器：127.0.0.1:$sdns_ported" 
+            [ "$sdns_ported" = "53" ] && logger -t "SmartDNS" "dnsmasq DNS resolution enabled" 
+            [ "$snds_redirected" = "1" ] && logger -t "SmartDNS" "Removing dnsmasq upstream server: 127.0.0.1:$sdns_ported" 
         fi
         ;;
     start)
         # 启动 SmartDNS 时
         if [ "$sdns_port" = "53" ] ; then
             echo "port=0" >> "$dnsmasq_Conf"
-            logger -t "SmartDNS" "已关闭 dnsmasq 域名解析（DNS）功能"
+            logger -t "SmartDNS" "dnsmasq DNS resolution disabled"
             if [ "$snds_redirect" = "1" ] ; then
                 nvram set snds_redirect=0
                 snds_redirect=0
-                logger -t "SmartDNS" "因此，自动修改 重定向为：无" 
+                logger -t "SmartDNS" "Redirect has therefore been set to: None" 
             fi
         fi
         if [ "$snds_redirect" = "1" ] ; then
             echo "no-resolv" >> "$dnsmasq_Conf"
             echo "server=127.0.0.1#$sdns_port" >> "$dnsmasq_Conf"
-            logger -t "SmartDNS" "作为 dnsmasq 上游服务器：127.0.0.1:$sdns_port"
+            logger -t "SmartDNS" "Used as dnsmasq upstream server: 127.0.0.1:$sdns_port"
         fi
         ;;
     esac
@@ -381,7 +381,7 @@ Change_iptable () {
             iptables -t nat -D PREROUTING -p udp -d "$IPS4" --dport 53 -j REDIRECT --to-ports "$sdns_ported" >/dev/null 2>&1
             ip6tables -t nat -D PREROUTING -p tcp -d "$IPS6" --dport 53 -j REDIRECT --to-ports "$sdns_ported" >/dev/null 2>&1
             ip6tables -t nat -D PREROUTING -p udp -d "$IPS6" --dport 53 -j REDIRECT --to-ports "$sdns_ported" >/dev/null 2>&1
-            [ "$sdns_enable" = 0 ] && logger -t "SmartDNS" "恢复重定向 $IPS4:$sdns_ported 至 xxx.xxx.xxx:53"
+            [ "$sdns_enable" = 0 ] && logger -t "SmartDNS" "Restoring redirect $IPS4:$sdns_ported to xxx.xxx.xxx:53"
         fi
         if [ "$snds_redirected" = 1 ] ; then
             iptables -t nat -D PREROUTING -p udp -d "$IPS4" --dport 53 -j REDIRECT --to-ports 53 >/dev/null 2>&1
@@ -390,7 +390,7 @@ Change_iptable () {
     start)
         if [ "$snds_redirected" != 2 ] && [ "$snds_redirect" = 2 ] ; then
             statu=1
-            logger -t "SmartDNS" "重定向 xxx.xxx.xxx:53 至 $IPS4:$sdns_port"
+            logger -t "SmartDNS" "Redirecting xxx.xxx.xxx:53 to $IPS4:$sdns_port"
         fi
         ;;
     reset)
@@ -420,7 +420,7 @@ Start_smartdns () {
     Change_dnsmasq
     Change_adbyby
     echo "$hosts_type" >> "$smartdns_Ini"
-    [ "$snds_redirect" = 0 ] && logger -t "SmartDNS" "SmartDNS 使用 $sdns_port 端口"
+    [ "$snds_redirect" = 0 ] && logger -t "SmartDNS" "SmartDNS uses port $sdns_port"
     Change_iptable
     snds_redirected="$snds_redirect"
     echo "$snds_redirected" >> "$smartdns_Ini"
@@ -428,7 +428,7 @@ Start_smartdns () {
     #存疑
     rm -f /tmp/sdnsipset.conf
     args=""
-    logger -t "SmartDNS" "创建配置文件..."
+    logger -t "SmartDNS" "Creating the configuration file..."
     ipset -N smartdns hash:net >/dev/null
     Get_sdns_conf
     grep -v '^#' $smartdns_address_Conf | grep -v "^$" >> "$smartdns_tmp_Conf"
@@ -453,9 +453,9 @@ Start_smartdns () {
     smartdns_process=$(pidof smartdns | awk '{ print $1 }')
     if [ "$smartdns_process"x = x ] ; then
         if [ "$hosts_type" = "SmartDNS" ] ; then
-            logger -t "SmartDNS" "启动失败．．．"
-            logger -t "SmartDNS" "删除"$smartdns_Conf"中conf-file附加去广告设置，再次启动......"
-            logger -t "SmartDNS" "若启动成功，则请检查相关去广告规则格式是否符合SmartDNS要求"
+            logger -t "SmartDNS" "Failed to start..."
+            logger -t "SmartDNS" "Removing the conf-file ad-blocking settings from "$smartdns_Conf" and starting again..."
+            logger -t "SmartDNS" "If it starts now, check that the ad-blocking rules match the format SmartDNS requires"
             sed -i '/conf-file /d' "$smartdns_Conf"
             "$smartdns_Bin" -f -c "$smartdns_Conf" "$args"  &>/dev/null &
         fi
@@ -463,9 +463,9 @@ Start_smartdns () {
     sleep 1
     smartdns_process=$(pidof smartdns | awk '{ print $1 }')
     if [ "$smartdns_process"x = x ] ; then
-        logger -t "SmartDNS" "启动失败．．．"
-        logger -t "SmartDNS" "停用SmartDNS！请检查其端口配置及自定义设置！"
-        logger -t "SmartDNS" "恢复Dnsmasq提供dns解析"
+        logger -t "SmartDNS" "Failed to start..."
+        logger -t "SmartDNS" "SmartDNS disabled! Check its port and custom settings!"
+        logger -t "SmartDNS" "Restoring DNS resolution through Dnsmasq"
         nvram set sdns_enable=0
         sdns_enable=0
         action="stop"
@@ -475,7 +475,7 @@ Start_smartdns () {
         fi
         exit
     else
-        logger -t "SmartDNS" "smartdns 进程已启动"
+        logger -t "SmartDNS" "smartdns process started"
     fi
 }
 
@@ -483,7 +483,7 @@ Start_smartdns () {
 Stop_smartdns () {
     # 【】
     killall -9 smartdns >/dev/null 2>&1
-    logger -t "SmartDNS" "结束smartdns进程 ．．．"
+    logger -t "SmartDNS" "Ending the smartdns process..."
     Change_adbyby
     Change_dnsmasq
     Change_iptable
@@ -493,7 +493,7 @@ Stop_smartdns () {
     smartdns_process=$(pidof smartdns | awk '{ print $1 }')
     if [ "$smartdns_process"x = x ] && [ "$sdns_enable" = 0 ] ; then 
         rm  -f "$smartdns_Ini"
-        logger -t "SmartDNS" "已停用"
+        logger -t "SmartDNS" "Stopped"
     fi
 }
 
@@ -503,20 +503,20 @@ Main () {
     case $action in
     start)
         if [ ! -s "$smartdns_Ini" ] ; then
-            logger -t "SmartDNS" "启动．．．"
+            logger -t "SmartDNS" "Starting..."
         fi
         Check_ss
         Start_smartdns
-        logger -t "SmartDNS" "已成功启动"
+        logger -t "SmartDNS" "Started successfully"
         ;;
     stop)
         if [ "$smartdns_process"x != x ] ; then
             case $sdns_enable in
             0)
-                logger -t "SmartDNS" "停用 ．．．"
+                logger -t "SmartDNS" "Stopping..."
                 ;;
             1)
-                logger -t "SmartDNS" "重启 ．．．"
+                logger -t "SmartDNS" "Restarting..."
                 ;;
             esac
         fi
@@ -531,7 +531,7 @@ Main () {
         fi
         Check_ss
         Start_smartdns
-        logger -t "SmartDNS" "已完成重启"
+        logger -t "SmartDNS" "Restart complete"
         ;;
     reset)
         [ "$sdns_enable" = "1" ] && Change_iptable

@@ -73,7 +73,7 @@ cgroups_init() {
 	if [ "$(nvram get ss_cgroups)" = "1" ]; then
 		cpu_limit=$(nvram get ss_cgoups_cpu_s)
 		mem_limit=$(nvram get ss_cgoups_mem_s)
-		log "启用进程资源限制, CPU: $cpu_limit, 内存: $mem_limit"
+		log "Process resource limits enabled, CPU: $cpu_limit, memory: $mem_limit"
 		mkdir -p /sys/fs/cgroup/cpu/$NAME
 		mkdir -p /sys/fs/cgroup/memory/$NAME
 		echo $cpu_limit > /sys/fs/cgroup/cpu/$NAME/cpu.shares
@@ -149,7 +149,7 @@ get_arg_out() {
 }
 
 start_rules() {
-    log "正在添加防火墙规则..."
+    log "Adding firewall rules..."
 	lua /etc_ro/ss/getconfig.lua $GLOBAL_SERVER > /tmp/server.txt
 	server=`cat /tmp/server.txt` 
 	cat /etc/storage/ss_ip.sh | grep -v '^!' | grep -v "^$" >$wan_fw_ips
@@ -197,12 +197,12 @@ start_rules() {
 	if [ "$lan_con" = "0" ]; then
 		rm -f $lan_fp_ips
 		lancon="all"
-		lancons="全部IP走代理"
+		lancons="all IPs use the proxy"
 		cat /etc/storage/ss_lan_ip.sh | grep -v '^!' | grep -v "^$" >$lan_fp_ips
 	elif [ "$lan_con" = "1" ]; then
 		rm -f $lan_fp_ips
 		lancon="bip"
-		lancons="指定IP走代理,请到规则管理页面添加需要走代理的IP。"
+		lancons="only specified IPs use the proxy. Add them on the Rules page."
 		cat /etc/storage/ss_lan_bip.sh | grep -v '^!' | grep -v "^$" >$lan_fp_ips
 	fi
 	rm -f $lan_gm_ips
@@ -241,7 +241,7 @@ start_redir_tcp() {
 	else
 		threads=$(nvram get ss_threads)
 	fi
-	log "启动 $stype 主服务器..."
+	log "Starting $stype main server..."
 	case "$stype" in
 	ss | ssr)
 		last_config_file=$CONFIG_FILE
@@ -251,22 +251,22 @@ start_redir_tcp() {
 			usleep 500000
 		done
 		redir_tcp=1
-		log "Shadowsocks/ShadowsocksR $threads 线程启动成功!"
+		log "Shadowsocks/ShadowsocksR started with $threads threads!"
 		;;
 	trojan)
 		for i in $(seq 1 $threads); do
 			run_bin $bin --config $trojan_json_file
 			usleep 500000
 		done
-		log "$($bin --version 2>&1 | head -1) 启动成功!"
+		log "$($bin --version 2>&1 | head -1) started!"
 		;;
 	v2ray)
 		run_bin $bin -config $v2_json_file
-		log "$($bin -version | head -1) 启动成功!"
+		log "$($bin -version | head -1) started!"
 		;;
 	xray)
 		run_bin $bin -config $v2_json_file
-		log "$($bin -version | head -1) 启动成功!"
+		log "$($bin -version | head -1) started!"
 		;;	
 	socks5)
 		for i in $(seq 1 $threads); do
@@ -282,7 +282,7 @@ start_redir_udp() {
 	if [ "$UDP_RELAY_SERVER" != "nil" ]; then
 		redir_udp=1
 		utype=$(nvram get ud_type)
-		log "启动 $utype 游戏 UDP 中继服务器"
+		log "Starting $utype game UDP relay server"
 		local bin=$(find_bin $utype)
 		[ ! -f "$bin" ] && log "UDP TPROXY Relay:Can't find $bin program, can't start!" && return 1
 		case "$utype" in
@@ -325,20 +325,20 @@ start_dns() {
 		dnsstr="$(nvram get tunnel_forward)"
 		dnsserver=$(echo "$dnsstr" | awk -F '#' '{print $1}')
 		#dnsport=$(echo "$dnsstr" | awk -F '#' '{print $2}')
-		log "启动 dns2tcp：5353 端口..."
+		log "Starting dns2tcp on port 5353..."
 		dns2tcp -L"127.0.0.1#5353" -R"$dnsstr" >/dev/null 2>&1 &
 		pdnsd_enable_flag=0
-		log "开始处理 gfwlist..."
+		log "Processing gfwlist..."
 	;;
 	gfw)
 		dnsstr="$(nvram get tunnel_forward)"
 		dnsserver=$(echo "$dnsstr" | awk -F '#' '{print $1}')
 		#dnsport=$(echo "$dnsstr" | awk -F '#' '{print $2}')
 		ipset add gfwlist $dnsserver 2>/dev/null
-		log "启动 dns2tcp：5353 端口..."
+		log "Starting dns2tcp on port 5353..."
 		dns2tcp -L"127.0.0.1#5353" -R"$dnsstr" >/dev/null 2>&1 &
 		pdnsd_enable_flag=0
-		log "开始处理 gfwlist..."
+		log "Processing gfwlist..."
 		;;
 	oversea)
 		ipset add gfwlist $dnsserver 2>/dev/null
@@ -361,9 +361,9 @@ start_AD() {
 	mkdir -p /tmp/dnsmasq.dom
 	curl -s -o /tmp/adnew.conf --connect-timeout 10 --retry 3 $(nvram get ss_adblock_url)
 	if [ ! -f "/tmp/adnew.conf" ]; then
-		log "AD文件下载失败，可能是地址失效或者网络异常！"
+		log "AD file download failed. The URL may be invalid or there is a network problem!"
 	else
-		log "AD文件下载成功"
+		log "AD file downloaded"
 		if [ -f "/tmp/adnew.conf" ]; then
 			check = `grep -wq "address=" /tmp/adnew.conf`
 	  		if [ ! -n "$check" ] ; then
@@ -478,8 +478,8 @@ ssp_start() {
 	auto_update
 	ENABLE_SERVER=$(nvram get global_server)
 	[ "$ENABLE_SERVER" = "nil" ] && return 1
-	log "启动成功。"
-	log "内网IP控制为: $lancons"
+	log "Started."
+	log "LAN IP control: $lancons"
 	nvram set check_mode=0
     if [ "$pppoemwan" = 0 ]; then
         /usr/bin/detect.sh
@@ -521,76 +521,76 @@ clear_iptable() {
 kill_process() {
 	v2ray_process=$(pidof v2ray || pidof xray)
 	if [ -n "$v2ray_process" ]; then
-		log "关闭 V2Ray 进程..."
+		log "Stopping V2Ray process..."
 		killall v2ray xray >/dev/null 2>&1
 		kill -9 "$v2ray_process" >/dev/null 2>&1
 	fi
 	ssredir=$(pidof ss-redir)
 	if [ -n "$ssredir" ]; then
-		log "关闭 ss-redir 进程..."
+		log "Stopping ss-redir process..."
 		killall ss-redir >/dev/null 2>&1
 		kill -9 "$ssredir" >/dev/null 2>&1
 	fi
 
 	rssredir=$(pidof ssr-redir)
 	if [ -n "$rssredir" ]; then
-		log "关闭 ssr-redir 进程..."
+		log "Stopping ssr-redir process..."
 		killall ssr-redir >/dev/null 2>&1
 		kill -9 "$rssredir" >/dev/null 2>&1
 	fi
 	
 	sslocal_process=$(pidof ss-local)
 	if [ -n "$sslocal_process" ]; then
-		log "关闭 ss-local 进程..."
+		log "Stopping ss-local process..."
 		killall ss-local >/dev/null 2>&1
 		kill -9 "$sslocal_process" >/dev/null 2>&1
 	fi
 
 	trojandir=$(pidof trojan)
 	if [ -n "$trojandir" ]; then
-		log "关闭 trojan 进程..."
+		log "Stopping trojan process..."
 		killall trojan >/dev/null 2>&1
 		kill -9 "$trojandir" >/dev/null 2>&1
 	fi
 	
 	ipt2socks_process=$(pidof ipt2socks)
 	if [ -n "$ipt2socks_process" ]; then
-		log "关闭 ipt2socks 进程..."
+		log "Stopping ipt2socks process..."
 		killall ipt2socks >/dev/null 2>&1
 		kill -9 "$ipt2socks_process" >/dev/null 2>&1
 	fi
 
 	socks5_process=$(pidof srelay)
 	if [ -n "$socks5_process" ]; then
-		log "关闭 socks5 进程..."
+		log "Stopping socks5 process..."
 		killall srelay >/dev/null 2>&1
 		kill -9 "$socks5_process" >/dev/null 2>&1
 	fi
 
 	ssrs_process=$(pidof ssr-server)
 	if [ -n "$ssrs_process" ]; then
-		log "关闭 ssr-server 进程..."
+		log "Stopping ssr-server process..."
 		killall ssr-server >/dev/null 2>&1
 		kill -9 "$ssrs_process" >/dev/null 2>&1
 	fi
 	
 	cnd_process=$(pidof chinadns-ng)
 	if [ -n "$cnd_process" ]; then
-		log "关闭 chinadns-ng 进程..."
+		log "Stopping chinadns-ng process..."
 		killall chinadns-ng >/dev/null 2>&1
 		kill -9 "$cnd_process" >/dev/null 2>&1
 	fi
 
 	dns2tcp_process=$(pidof dns2tcp)
 	if [ -n "$dns2tcp_process" ]; then
-		log "关闭 dns2tcp 进程..."
+		log "Stopping dns2tcp process..."
 		killall dns2tcp >/dev/null 2>&1
 		kill -9 "$dns2tcp_process" >/dev/null 2>&1
 	fi
 	
 	microsocks_process=$(pidof microsocks)
 	if [ -n "$microsocks_process" ]; then
-		log "关闭 socks5 服务端进程..."
+		log "Stopping socks5 server process..."
 		killall microsocks >/dev/null 2>&1
 		kill -9 "$microsocks_process" >/dev/null 2>&1
 	fi
@@ -606,8 +606,8 @@ ressp() {
 	start_watchcat
 	auto_update
 	ENABLE_SERVER=$(nvram get global_server)
-	log "备用服务器启动成功"
-	log "内网IP控制为: $lancons"
+	log "Backup server started"
+	log "LAN IP control: $lancons"
 }
 
 case $1 in

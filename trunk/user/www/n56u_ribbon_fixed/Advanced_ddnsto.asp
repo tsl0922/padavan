@@ -149,7 +149,7 @@ function done_validating(action){
 								<div class="row-fluid">
 									<div id="tabMenu" class="submenuBlock"></div>
 									<div class="alert alert-info" style="margin: 10px;">
-									<p>DDNSTO是简单、快速的内网穿透工具，不受网络限制，全局掌控私人设备<br>
+									<p>DDNSTO is a simple and fast NAT traversal tool that lets you control your private devices from any network<br>
 									</p>
 									</div>
 
@@ -158,17 +158,17 @@ function done_validating(action){
 									<table width="100%" align="center" cellpadding="4" cellspacing="0" class="table">
 
 										<tr>
-											<th>DDNSTO官网</th>
+											<th>DDNSTO Website</th>
 											<td>
-				<input type="button" class="btn btn-success" value="ddnsto官网" onclick="window.open('https://www.ddnsto.com/')" size="0">
-				<br>点击跳转到DDNSTO官网管理平台,获取ID
+				<input type="button" class="btn btn-success" value="DDNSTO website" onclick="window.open('https://www.ddnsto.com/')" size="0">
+				<br>Click to open the DDNSTO management site and get your ID
 											</td>
 										</tr>
 										<tr> <th><#running_status#></th>
                                             <td id="ddnsto_status" colspan="3"></td>
                                         </tr>
 										<tr>
-										<th width="30%" style="border-top: 0 none;">启用DDNSTO客户端</th>
+										<th width="30%" style="border-top: 0 none;">Enable DDNSTO Client</th>
 											<td style="border-top: 0 none;">
 													<div class="main_itoggle">
 													<div id="ddnsto_enable_on_of">

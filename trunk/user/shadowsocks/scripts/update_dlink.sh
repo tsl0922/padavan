@@ -10,7 +10,7 @@ log() {
 }
 
 start_link() {
-	log "开始运行订阅脚本...请稍后..."
+	log "Running the subscription script... please wait..."
 	grep -v '^#' /etc/storage/ss_dlink.sh | grep -v "^$" > /tmp/dlist.txt
 	dbus list ssconf_basic_json | cut -d '_' -f 4 | cut -d '=' -f 1 > /tmp/dlinkold.txt
 	lua /etc_ro/ss/dlink.lua
@@ -19,9 +19,9 @@ start_link() {
 
 reset_link() {
 	confs=`dbus list ssconf_basic_ | cut -d "=" -f 1`
-	log "关闭 ShadowSocksR Plus+..."
+	log "Stopping ShadowSocksR Plus+..."
 	/usr/bin/shadowsocks.sh stop 
-	log "正在删除订阅节点..."
+	log "Deleting subscription nodes..."
 	for conf in $confs
 	do
 		dbus remove $conf
@@ -29,12 +29,12 @@ reset_link() {
 	nvram set ss_enable=0
 	nvram set global_server="nil"
 	nvram set udp_relay_server="nil"
-	log "已重置订阅节点文件,请手动刷新页面..."
+	log "Subscription node file reset, please refresh the page..."
 	mtd_storage.sh save >/dev/null 2>&1
 }
 
 update_link() {
-	log "开始更新订阅脚本..."
+	log "Starting the subscription update script..."
 	grep -v '^#' /etc/storage/ss_dlink.sh | grep -v "^$" > /tmp/dlist.txt
 	dbus list ssconf_basic_json | cut -d '_' -f 4 | cut -d '=' -f 1 > /tmp/dlinkold.txt
 	lua /etc_ro/ss/dlink.lua

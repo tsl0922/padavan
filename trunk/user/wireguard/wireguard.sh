@@ -5,7 +5,7 @@ start_wg() {
 	privatekey="$(nvram get wireguard_localkey)"
 	peerkey="$(nvram get wireguard_peerkey)"
 	peerip="$(nvram get wireguard_peerip)"
-	logger -t "WIREGUARD" "正在启动wireguard"
+	logger -t "WIREGUARD" "Starting wireguard"
 	ifconfig wg0 down
 	ip link del dev wg0
 	ip link add dev wg0 type wireguard
@@ -22,7 +22,7 @@ start_wg() {
 stop_wg() {
 	ifconfig wg0 down
 	ip link del dev wg0
-	logger -t "WIREGUARD" "正在关闭wireguard"
+	logger -t "WIREGUARD" "Stopping wireguard"
 	}
 
 
