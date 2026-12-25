@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title><#Web_Title#> - <#menu5_21#></title>
+<title><#Web_Title#> - <#menu5_29#></title>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
@@ -18,879 +18,176 @@
 <script type="text/javascript" src="/state.js"></script>
 <script type="text/javascript" src="/general.js"></script>
 <script type="text/javascript" src="/itoggle.js"></script>
-<script type="text/javascript" src="/help_b.js"></script>
+<script type="text/javascript" src="/client_function.js"></script>
 <script type="text/javascript" src="/popup.js"></script>
+<script type="text/javascript" src="/help.js"></script>
+<script type="text/javascript" src="/help_b.js"></script>
 <script>
 var $j = jQuery.noConflict();
-<% smartdns_status(); %>
 
-$j(document).ready(function(){
-	init_itoggle('sdns_enable');
-	init_itoggle('sdns_tcp_server');
-	init_itoggle('sdns_ipv6_server');
-	init_itoggle('snds_ip_change');
-	init_itoggle('sdns_cache_persist');
-	init_itoggle('sdns_www');
-	init_itoggle('sdns_ipv6');
-	init_itoggle('sdns_exp');
-	init_itoggle('sdnse_enable');
-	init_itoggle('sdnse_address');
-	init_itoggle('sdns_address');
-	init_itoggle('sdnse_tcp');
-	init_itoggle('sdnse_as');
-	init_itoggle('sdns_as');
-	init_itoggle('sdnse_speed');
-	init_itoggle('sdns_speed');
-	init_itoggle('sdnse_ns');
-	init_itoggle('sdns_ns');
-	init_itoggle('sdnse_ipc');
-	init_itoggle('sdnse_ipset');
-	init_itoggle('sdns_ipset');
-	init_itoggle('sdnse_cache');
-	init_itoggle('sdns_coredump');
-	init_itoggle('ss_black');
-	init_itoggle('ss_white');
-	init_itoggle('sdnss_enable_x_0');
-		$j("#tab_sm_cfg, #tab_sm_exp, #tab_sm_sec, #tab_sm_dns, #tab_sm_cou").click(function(){
-		var newHash = $j(this).attr('href').toLowerCase();
-		showTab(newHash);
-		return false;
-	});
+<% smartdns_status(); %>
+<% login_state_hook(); %>
+
+$j(document).ready(function() {
+	init_itoggle('sdns_enable', change_enable);
 });
 
-var m_list = [<% get_nvram_list("SmartdnsConf", "SdnsList"); %>];
-var mlist_ifield = 6;
-if(m_list.length > 0){
-	var m_list_ifield = m_list[0].length;
-	for (var i = 0; i < m_list.length; i++) {
-		m_list[i][mlist_ifield] = i;
-	}
-}
 function initial(){
 	show_banner(2);
 	show_menu(5,16);
 	show_footer();
-	showTab(getHash());
-	showMRULESList();
-	showmenu();
-	fill_status(smartdns_status());
+	showhide_div('adg_tabs', found_app_adguardhome());
+	change_enable();
+	$("doh_status").innerHTML = smartdns_status() ?
+		'<span class="label label-success"><#Running#></span>' :
+		'<span class="label label-warning"><#Stopped#></span>';
+}
+
+function change_enable(){
+	showhide_div('tbl_doh_servers', document.form.sdns_enable[0].checked);
 }
 
 function applyRule(){
-	//if(validForm()){
-		showLoading();
-		document.form.action_mode.value = " Restart ";
-		document.form.current_page.value = "Advanced_smartdns.asp";
-		document.form.next_page.value = "";
-		document.form.submit();
-	//}
-}
-var arrHashes = ["cfg", "exp", "sec", "dns", "cou"];
-function showTab(curHash){
-	var obj = $('tab_sm_'+curHash.slice(1));
-	if (obj == null || obj.style.display == 'none')
-		curHash = '#cfg';
-	for(var i = 0; i < arrHashes.length; i++){
-		if(curHash == ('#'+arrHashes[i])){
-			$j('#tab_sm_'+arrHashes[i]).parents('li').addClass('active');
-			$j('#wnd_sm_'+arrHashes[i]).show();
-		}else{
-			$j('#wnd_sm_'+arrHashes[i]).hide();
-			$j('#tab_sm_'+arrHashes[i]).parents('li').removeClass('active');
-		}
+	if (document.form.doh_server1.value == document.form.doh_server2.value) {
+		alert("Please choose two different servers.");
+		document.form.doh_server2.focus();
+		return;
 	}
-	window.location.hash = curHash;
+	showLoading();
+	document.form.action_mode.value = " Restart ";
+	document.form.current_page.value = "/Advanced_smartdns.asp";
+	document.form.next_page.value = "";
+	document.form.submit();
 }
 
-function getHash(){
-	var curHash = window.location.hash.toLowerCase();
-	for(var i = 0; i < arrHashes.length; i++){
-		if(curHash == ('#'+arrHashes[i]))
-			return curHash;
-	}
-	return ('#'+arrHashes[0]);
-}
-
-function fill_status(status_code){
-	var stext = "Unknown";
-	if (status_code == 0)
-		stext = "<#Stopped#>";
-	else if (status_code == 1)
-		stext = "<#Running#>";
-	$("smartdns_status").innerHTML = '<span class="label label-' + (status_code != 0 ? 'success' : 'warning') + '">' + stext + '</span>';
-}
-function markGroupRULES(o, c, b) {
-	document.form.group_id.value = "SdnsList";
-	if(b == " Add "){
-		if (document.form.sdnss_staticnum_x_0.value >= c){
-			alert("<#JS_itemlimit1#> " + c + " <#JS_itemlimit2#>");
-			return false;
-		}else if (document.form.sdnss_ip_x_0.value==""){
-			alert("<#JS_fieldblank#>");
-			document.form.sdnss_ip_x_0.focus();
-			document.form.sdnss_ip_x_0.select();
-			return false;
-		}else if(document.form.sdnss_name_x_0.value==""){
-			alert("<#JS_fieldblank#>");
-			document.form.sdnss_name_0.focus();
-			document.form.sdnss_name_0.select();
-			return false;
-		}else{
-			for(i=0; i<m_list.length; i++){
-				if(document.form.sdnss_ip_x_0.value==m_list[i][2]) {
-				if(document.form.sdnss_type_x_0.value==m_list[i][4]) {
-					alert('<#JS_duplicate#>' + ' (' + m_list[i][2] + ')' );
-					document.form.sdnss_ip_x_0.focus();
-					document.form.sdnss_ip_x_0.select();
-					return false;
-					}
-				}
-				if(document.form.sdnss_name_x_0.value.value==m_list[i][1]) {
-					alert('<#JS_duplicate#>' + ' (' + m_list[i][1] + ')' );
-					document.form.sdnss_name_0.focus();
-					document.form.sdnss_name_0.select();
-					return false;
-				}
-			}
-		}
-	}
-	pageChanged = 0;
-	document.form.action_mode.value = b;
-	document.form.current_page.value = "Advanced_smartdns.asp#dns";
-	return true;
-}
-function showmenu(){
-showhide_div('adglink', found_app_adguardhome());
-}
-function showMRULESList(){
-	var code = '<table width="100%" cellspacing="0" cellpadding="3" class="table table-list">';
-	if(m_list.length == 0)
-		code +='<tr><td colspan="3" style="text-align: center;"><div class="alert alert-info"><#IPConnection_VSList_Norule#></div></td></tr>';
-	else{
-	    for(var i = 0; i < m_list.length; i++){
-		if(m_list[i][0] == 0)
-		adbybyrulesroad="Disabled";
-		else{
-		adbybyrulesroad="Enabled";
-		}
-		if(m_list[i][5] == 0)
-		ipc="Disabled";
-		else if(m_list[i][5] == "whitelist"){
-		ipc="Whitelist";
-		}else{
-		ipc="Blacklist";
-		}
-		code +='<tr id="rowrl' + i + '">';
-		code +='<td width="10%">&nbsp;' + adbybyrulesroad + '</td>';
-		code +='<td width="20%">&nbsp;' + m_list[i][1] + '</td>';
-		code +='<td width="25%" class="spanb">' + m_list[i][2] + '</td>';
-		code +='<td width="10%">&nbsp;' + m_list[i][3] + '</td>';
-		code +='<td width="10%">&nbsp;' + m_list[i][4] + '</td>';
-		code +='<td width="15%">&nbsp;' + ipc + '</td>';
-		code +='<center><td width="5%" style="text-align: center;"><input type="checkbox" name="SdnsList_s" value="' + m_list[i][mlist_ifield] + '" onClick="changeBgColorrl(this,' + i + ');" id="check' + m_list[i][mlist_ifield] + '"></td></center>';
-		code +='</tr>';
-	    }
-		code += '<tr>';
-		code += '<td colspan="6">&nbsp;</td>'
-		code += '<td><button class="btn btn-danger" type="submit" onclick="markGroupRULES(this, 64, \' Del \');" name="SdnsList"><i class="icon icon-minus icon-white"></i></button></td>';
-		code += '</tr>'
-	}
-	code +='</table>';
-	$("MRULESList_Block").innerHTML = code;
+function done_validating(action){
+	refreshpage();
 }
 </script>
-
-<style>
-.nav-tabs > li > a {
-    padding-right: 6px;
-    padding-left: 6px;
-}
-.spanb{
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-}
-</style>
 </head>
 
 <body onload="initial();" onunLoad="return unload_body();">
 
 <div class="wrapper">
-    <div class="container-fluid" style="padding-right: 0px">
-        <div class="row-fluid">
-            <div class="span3"><center><div id="logo"></div></center></div>
-            <div class="span9" >
-                <div id="TopBanner"></div>
-            </div>
-        </div>
-    </div>
+	<div class="container-fluid" style="padding-right: 0px">
+		<div class="row-fluid">
+			<div class="span3"><center><div id="logo"></div></center></div>
+			<div class="span9" >
+				<div id="TopBanner"></div>
+			</div>
+		</div>
+	</div>
 
-    <div id="Loading" class="popup_bg"></div>
+	<div id="Loading" class="popup_bg"></div>
 
-    <iframe name="hidden_frame" id="hidden_frame" src="" width="0" height="0" frameborder="0"></iframe>
-    <form method="post" name="form" id="ruleForm" action="/start_apply.htm" target="hidden_frame">
-	
-    <input type="hidden" name="current_page" value="Advanced_smartdns.asp">
-    <input type="hidden" name="next_page" value="">
-    <input type="hidden" name="next_host" value="">
-    <input type="hidden" name="sid_list" value="SmartdnsConf;">
-    <input type="hidden" name="group_id" value="SdnsList">
-    <input type="hidden" name="action_mode" value="">
-    <input type="hidden" name="action_script" value="">
-	<input type="hidden" name="sdnss_staticnum_x_0" value="<% nvram_get_x("SdnsList", "sdnss_staticnum_x"); %>" readonly="1" />
+	<iframe name="hidden_frame" id="hidden_frame" src="" width="0" height="0" frameborder="0"></iframe>
 
-    <div class="container-fluid">
-        <div class="row-fluid">
-            <div class="span3">
-                <!--Sidebar content-->
-                <!--=====Beginning of Main Menu=====-->
-                <div class="well sidebar-nav side_nav" style="padding: 0px;">
-                    <ul id="mainMenu" class="clearfix"></ul>
-                    <ul class="clearfix">
-                        <li>
-                            <div id="subMenu" class="accordion"></div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+	<form method="post" name="form" id="ruleForm" action="/start_apply.htm" target="hidden_frame">
 
-            <div class="span9">
-                <!--Body content-->
-                <div class="row-fluid">
-                    <div class="span12">
-                        <div class="box well grad_colour_dark_blue">
-                            <h2 class="box_head round_top"><#menu5_24#> - <#menu5_29#></h2>
-                            <div class="round_bottom">
-		    <div>
-                            <ul class="nav nav-tabs" style="margin-bottom: 10px;">
-                                <li class="active">
-                                    <a href="Advanced_smartdns.asp"><#menu5_24#></a>
-                                </li>
-								 <li id="adglink" style="display:none">
-                                    <a href="Advanced_adguardhome.asp"><#menu5_28#></a>
-                                </li>
-                            </ul>
-                        </div>
-						<div>
-                            <ul class="nav nav-tabs" style="margin-bottom: 10px;">
-                                <li class="active">
-                                    <a id="tab_sm_cfg" href="#cfg">Basic settings</a>
-                                </li>
-								 <li>
-                                    <a id="tab_sm_exp" href="#exp">Default server</a>
-                                <li>
-								 <li>
-                                    <a id="tab_sm_sec" href="#sec">Second server</a>
-                                <li>
-								<li>
-                                    <a id="tab_sm_dns" href="#dns">Upstream servers</a>
-                                <li>
-                                    <a id="tab_sm_cou" href="#cou">Other settings</a>
-                                </li>
-                            </ul>
-                        </div>
-                                <div class="row-fluid">
-                                    <div id="tabMenu" class="submenuBlock"></div>
-									<div class="alert alert-info" style="margin: 10px;">SmartDNS is a high-performance local DNS server that helps avoid DNS poisoning, returns the fastest IP and supports ad filtering.</br>
-									SmartDNS official website: <a href="https://pymumu.github.io/smartdns/">https://pymumu.github.io/smartdns/</a>
-</div>
-</div>
-<div id="wnd_sm_cfg">
-                                    <table width="100%" cellpadding="4" cellspacing="0" class="table">
-                                        <tr> <th width="50%"><#running_status#></th>
-                                            <td id="smartdns_status" colspan="2"></td>
-                                        </tr>
-                                        <tr> <th><#menu5_21_1#></th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_enable_on_of">
-                                                    <input type="checkbox" id="sdns_enable_fake" <% nvram_match_x("", "sdns_enable", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_enable", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_enable" id="sdns_enable_1" <% nvram_match_x("", "sdns_enable", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_enable" id="sdns_enable_0" <% nvram_match_x("", "sdns_enable", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
+	<input type="hidden" name="current_page" value="Advanced_smartdns.asp">
+	<input type="hidden" name="next_page" value="">
+	<input type="hidden" name="next_host" value="">
+	<input type="hidden" name="sid_list" value="SmartdnsConf;">
+	<input type="hidden" name="group_id" value="">
+	<input type="hidden" name="action_mode" value="">
+	<input type="hidden" name="action_script" value="">
 
-                                        <tr> <th>Server name</th>
-                                            <td>
-                                                <input type="text" maxlength="15" class="input" size="15" name="snds_name" style="width: 200px" value="<% nvram_get_x("","snds_name"); %>" />
-                                            </td>
-                                        </tr>
 
-                                        <tr> <th>Local port</th>
-                                            <td>
-                                                <input type="text" maxlength="5" class="input" size="15" name="sdns_port" style="width: 200px" value="<% nvram_get_x("", "sdns_port"); %>">
-                                            </td>
-                                        </tr>
-										 <tr> <th>TCP server</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_tcp_server_on_of">
-                                                    <input type="checkbox" id="sdns_tcp_server_fake" <% nvram_match_x("", "sdns_tcp_server", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_tcp_server", "0", "value=0"); %>>
-                                                </div>
-                                                </div><span style="color:#888;">Allows redirecting TCP port 53 to SmartDNS</span></div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_tcp_server" id="sdns_tcp_server_1" <% nvram_match_x("", "sdns_tcp_server", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_tcp_server" id="sdns_tcp_server_0" <% nvram_match_x("", "sdns_tcp_server", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>IPv6 server</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_ipv6_server_on_of">
-                                                    <input type="checkbox" id="sdns_ipv6_server_fake" <% nvram_match_x("", "sdns_ipv6_server", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_ipv6_server", "0", "value=0"); %>>
-                                                </div>
-                                                </div><span style="color:#888;">Allows redirecting IPv6 UDP/TCP port 53 to SmartDNS</span></div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_ipv6_server" id="sdns_ipv6_server_1" <% nvram_match_x("", "sdns_ipv6_server", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_ipv6_server" id="sdns_ipv6_server_0" <% nvram_match_x("", "sdns_ipv6_server", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Dual-stack IP selection</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="snds_ip_change_on_of">
-                                                    <input type="checkbox" id="snds_ip_change_fake" <% nvram_match_x("", "snds_ip_change", "1", "value=1 checked"); %><% nvram_match_x("", "snds_ip_change", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="snds_ip_change" id="snds_ip_change_1" <% nvram_match_x("", "snds_ip_change", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="snds_ip_change" id="snds_ip_change_0" <% nvram_match_x("", "snds_ip_change", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th width="50%">Dual-stack IP selection threshold</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="64" name="snds_ip_change_time" style="width: 50px" value="<% nvram_get_x("", "snds_ip_change_time"); %>"> ms (0-100)
-                                            </td>
-                                        </tr>
-										<tr> <th>Disable IPv6 resolution</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_ipv6_on_of">
-                                                    <input type="checkbox" id="sdns_ipv6_fake" <% nvram_match_x("", "sdns_ipv6", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_ipv6", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_ipv6" id="sdns_ipv6_1" <% nvram_match_x("", "sdns_ipv6", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_ipv6" id="sdns_ipv6_0" <% nvram_match_x("", "sdns_ipv6", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-											<th>Redirect</th>
+	<div class="container-fluid">
+		<div class="row-fluid">
+			<div class="span3">
+				<!--Sidebar content-->
+				<!--=====Beginning of Main Menu=====-->
+				<div class="well sidebar-nav side_nav" style="padding: 0px;">
+					<ul id="mainMenu" class="clearfix"></ul>
+					<ul class="clearfix">
+						<li>
+							<div id="subMenu" class="accordion"></div>
+						</li>
+					</ul>
+				</div>
+			</div>
+
+			<div class="span9">
+				<!--Body content-->
+				<div class="row-fluid">
+					<div class="span12">
+						<div class="box well grad_colour_dark_blue">
+							<h2 class="box_head round_top"><#menu5_29#></h2>
+							<div class="round_bottom">
+								<div id="adg_tabs" style="display:none">
+									<ul class="nav nav-tabs" style="margin-bottom: 10px;">
+										<li class="active"><a href="Advanced_smartdns.asp">DNS over HTTPS</a></li>
+										<li><a href="Advanced_adguardhome.asp"><#menu5_28#></a></li>
+									</ul>
+								</div>
+								<div class="row-fluid">
+									<div id="tabMenu" class="submenuBlock"></div>
+									<div class="alert alert-info" style="margin: 10px;">
+										DNS over HTTPS (DoH) encrypts the DNS requests of your network, so your Internet provider can't read or change them.
+									</div>
+									<table width="100%" cellpadding="4" cellspacing="0" class="table" style="margin-bottom: 0px;">
+										<tr>
+											<th width="40%" style="border-top: 0 none;">DNS over HTTPS</th>
+											<td style="border-top: 0 none;">
+												<div class="main_itoggle">
+													<div id="sdns_enable_on_of">
+														<input type="checkbox" id="sdns_enable_fake" <% nvram_match_x("", "sdns_enable", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_enable", "0", "value=0"); %>>
+													</div>
+												</div>
+												<div style="position: absolute; margin-left: -10000px;">
+													<input type="radio" value="1" name="sdns_enable" id="sdns_enable_1" <% nvram_match_x("", "sdns_enable", "1", "checked"); %>><#checkbox_Yes#>
+													<input type="radio" value="0" name="sdns_enable" id="sdns_enable_0" <% nvram_match_x("", "sdns_enable", "0", "checked"); %>><#checkbox_No#>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<th><#running_status#></th>
+											<td id="doh_status"></td>
+										</tr>
+									</table>
+									<table width="100%" cellpadding="4" cellspacing="0" class="table" id="tbl_doh_servers" style="display:none; margin-bottom: 0px;">
+										<tr>
+											<th width="40%">Server 1</th>
 											<td>
-												<select name="snds_redirect" class="input" style="width: 200px">
-													<option value="0" <% nvram_match_x("","snds_redirect", "0","selected"); %>>None</option>
-													<option value="1" <% nvram_match_x("","snds_redirect", "1","selected"); %>>As upstream server for dnsmasq</option>
-													<option value="2" <% nvram_match_x("","snds_redirect", "2","selected"); %>>Redirect port 53 to SmartDNS</option>
+												<select name="doh_server1" class="input" style="width: 260px">
+													<option value="1.1.1.1" <% nvram_match_x("", "doh_server1", "1.1.1.1", "selected"); %>>1.1.1.1 - Cloudflare</option>
+													<option value="1.0.0.1" <% nvram_match_x("", "doh_server1", "1.0.0.1", "selected"); %>>1.0.0.1 - Cloudflare (backup)</option>
+													<option value="8.8.8.8" <% nvram_match_x("", "doh_server1", "8.8.8.8", "selected"); %>>8.8.8.8 - Google</option>
+													<option value="8.8.4.4" <% nvram_match_x("", "doh_server1", "8.8.4.4", "selected"); %>>8.8.4.4 - Google (backup)</option>
 												</select>
 											</td>
 										</tr>
-                                        <tr> <th>DNS cache size (entries)</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="15" name="snds_cache" style="width: 200px" value="<% nvram_get_x("", "snds_cache"); %>">
-                                                <div><span style="color:#888;">0 disables the cache</span></div>
-                                            </td>
-                                        </tr>
-                                        </tr>
-											<th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,3);">Persistent cache</a></th>
+										<tr>
+											<th>Server 2</th>
 											<td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_cache_persist_on_of">
-                                                    <input type="checkbox" id="sdns_cache_persist_fake" <% nvram_match_x("", "sdns_cache_persist", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_cache_persist", "0", "value=0"); %>>
-                                                </div>
-                                                <div><span style="color:#888;">cache-file /etc/storage/smartdns.cache</span></div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_cache_persist" id="sdns_cache_persist_1" <% nvram_match_x("", "sdns_cache_persist", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_cache_persist" id="sdns_cache_persist_0" <% nvram_match_x("", "sdns_cache_persist", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Cache TTL</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="15" name="sdns_ttl" style="width: 200px" value="<% nvram_get_x("", "sdns_ttl"); %>">
-                                                <div><span style="color:#888;">In seconds, must be greater than 0</span></div>
-                                            </td>
-                                        </tr>
-										<tr> <th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,1);">Minimum cache TTL</a></th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="15" name="sdns_ttl_min" style="width: 200px" value="<% nvram_get_x("", "sdns_ttl_min"); %>">
-												<div><span style="color:#888;">In seconds, must be greater than 0</span></div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Maximum cache TTL</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="15" name="sdns_ttl_max" style="width: 200px" value="<% nvram_get_x("", "sdns_ttl_max"); %>">
-												<div><span style="color:#888;">In seconds, must be greater than 0</span></div>
-                                            </td>
-                                        </tr>
+												<select name="doh_server2" class="input" style="width: 260px">
+													<option value="1.1.1.1" <% nvram_match_x("", "doh_server2", "1.1.1.1", "selected"); %>>1.1.1.1 - Cloudflare</option>
+													<option value="1.0.0.1" <% nvram_match_x("", "doh_server2", "1.0.0.1", "selected"); %>>1.0.0.1 - Cloudflare (backup)</option>
+													<option value="8.8.8.8" <% nvram_match_x("", "doh_server2", "8.8.8.8", "selected"); %>>8.8.8.8 - Google</option>
+													<option value="8.8.4.4" <% nvram_match_x("", "doh_server2", "8.8.4.4", "selected"); %>>8.8.4.4 - Google (backup)</option>
+												</select>
+											</td>
+										</tr>
+									</table>
+									<table class="table">
 										<tr>
-										     <th>
-										     <a class="help_tooltip" href="javascript: void(0)" onmouseover="openTooltip(this, 3, 2);">Domain prefetch</a></th>
-                                             <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_www_on_of">
-                                                    <input type="checkbox" id="sdns_www_fake" <% nvram_match_x("", "sdns_www", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_www", "0", "value=0"); %>>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_www" id="sdns_www_1" <% nvram_match_x("", "sdns_www", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_www" id="sdns_www_0" <% nvram_match_x("", "sdns_www", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,4);">Serve expired cache</a></th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_exp_on_of">
-                                                    <input type="checkbox" id="sdns_exp_fake" <% nvram_match_x("", "sdns_exp", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_exp", "0", "value=0"); %>>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_exp" id="sdns_exp_1" <% nvram_match_x("", "sdns_exp", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_exp" id="sdns_exp_0" <% nvram_match_x("", "sdns_exp", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Expired cache lifetime</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="15" name="sdns_exp_ttl" style="width: 200px" value="<% nvram_get_x("", "sdns_exp_ttl"); %>">
-												<div><span style="color:#888;">Expired entries can still be used for this long after they expire. 0 = no limit</span></div>
-                                            </td>
-                                        </tr>
-										<tr> <th>TTL of expired replies</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="15" name="sdns_exp_ttl_max" style="width: 200px" value="<% nvram_get_x("", "sdns_exp_ttl_max"); %>">
-												<div><span style="color:#888;">Temporary TTL of an expired entry until it is refreshed. 0 = no limit</span></div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Load Chnroute IPs as whitelist</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="ss_white_on_of">
-                                                    <input type="checkbox" id="ss_white_fake" <% nvram_match_x("", "ss_white", "1", "value=1 checked"); %><% nvram_match_x("", "ss_white", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="ss_white" id="ss_white_1" <% nvram_match_x("", "ss_white", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="ss_white" id="ss_white_0" <% nvram_match_x("", "ss_white", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-												<div><span style="color:#888;">Can be combined with a proxy so that domestic DNS is used only for mainland China IPs</span></div>
-												<div><span style="color:#888;">Requires whitelist filtering [-whitelist-ip] on the domestic upstream server group</span></div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Load Chnroute IPs as blacklist</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="ss_black_on_of">
-                                                    <input type="checkbox" id="ss_black_fake" <% nvram_match_x("", "ss_black", "1", "value=1 checked"); %><% nvram_match_x("", "ss_black", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="ss_black" id="ss_black_1" <% nvram_match_x("", "ss_black", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="ss_black" id="ss_black_0" <% nvram_match_x("", "ss_black", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-												<div><span style="color:#888;">Can be combined with a proxy so that foreign DNS is not used for mainland China IPs</span></div>
-												<div><span style="color:#888;">Requires blacklist filtering [-blacklist-ip] on the foreign upstream server group</span></div>
-                                            </td>
-                                        </tr>
-										
-										</table>
-										</div>
-<div id="wnd_sm_exp">
-<table width="100%" cellpadding="2" cellspacing="0" class="table">
-<tr> <th>Skip speed check</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_speed_on_of">
-                                                    <input type="checkbox" id="sdns_speed_fake" <% nvram_match_x("", "sdns_speed", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_speed", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_speed" id="sdns_speed_1" <% nvram_match_x("", "sdns_speed", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_speed" id="sdns_speed_0" <% nvram_match_x("", "sdns_speed", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-<tr> <th>Skip address rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_address_on_of">
-                                                    <input type="checkbox" id="sdns_address_fake" <% nvram_match_x("", "sdns_address", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_address", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_address" id="sdns_address_1" <% nvram_match_x("", "sdns_address", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_address" id="sdns_address_0" <% nvram_match_x("", "sdns_address", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-<tr> <th>Skip nameserver rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_ns_on_of">
-                                                    <input type="checkbox" id="sdns_ns_fake" <% nvram_match_x("", "sdns_ns", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_ns", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_ns" id="sdns_ns_1" <% nvram_match_x("", "sdns_ns", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_ns" id="sdns_ns_0" <% nvram_match_x("", "sdns_ns", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-<tr> <th>Skip ipset rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_ipset_on_of">
-                                                    <input type="checkbox" id="sdns_ipset_fake" <% nvram_match_x("", "sdns_ipset", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_ipset", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_ipset" id="sdns_ipset_1" <% nvram_match_x("", "sdns_ipset", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_ipset" id="sdns_ipset_0" <% nvram_match_x("", "sdns_ipset", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-<tr> <th>Skip address SOA(#) rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_as_on_of">
-                                                    <input type="checkbox" id="sdns_as_fake" <% nvram_match_x("", "sdns_as", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_as", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_as" id="sdns_as_1" <% nvram_match_x("", "sdns_as", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_as" id="sdns_as_0" <% nvram_match_x("", "sdns_as", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
+											<td>
+												<center><input class="btn btn-primary" style="width: 219px" type="button" value="<#CTL_apply#>" onclick="applyRule();" /></center>
+											</td>
+										</tr>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	</form>
 
-										</table>
-										</div>
-										<div id="wnd_sm_sec">
-										<table width="100%" cellpadding="2" cellspacing="0" class="table">
-										<tr> <th width="50%">Enable</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_enable_on_of">
-                                                    <input type="checkbox" id="sdnse_enable_fake" <% nvram_match_x("", "sdnse_enable", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_enable", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_enable" id="sdnse_enable_1" <% nvram_match_x("", "sdnse_enable", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_enable" id="sdnse_enable_0" <% nvram_match_x("", "sdnse_enable", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Local port</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="64" name="sdnse_port" style="width: 200px" value="<% nvram_get_x("", "sdnse_port"); %>">
-										
-                                            </td>
-                                        </tr>
-										<tr> <th>TCP server</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_tcp_on_of">
-                                                    <input type="checkbox" id="sdnse_tcp_fake" <% nvram_match_x("", "sdnse_tcp", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_tcp", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_tcp" id="sdnse_tcp_1" <% nvram_match_x("", "sdnse_tcp", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_tcp" id="sdnse_tcp_0" <% nvram_match_x("", "sdnse_tcp", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										
-										<tr> <th>Skip speed check</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_speed_on_of">
-                                                    <input type="checkbox" id="sdnse_speed_fake" <% nvram_match_x("", "sdnse_speed", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_speed", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_speed" id="sdnse_speed_1" <% nvram_match_x("", "sdnse_speed", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_speed" id="sdnse_speed_0" <% nvram_match_x("", "sdnse_speed", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th width="50%">Server group</th>
-                                            <td>
-                                                <input type="text" maxlength="64" class="input" size="64" name="sdnse_name" placeholder="default" style="width: 200px" value="<% nvram_get_x("", "sdnse_name"); %>">
-												<div><span style="color:#888;">Use the given server group for queries, e.g. office, home</span></div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Skip address rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_address_on_of">
-                                                    <input type="checkbox" id="sdnse_address_fake" <% nvram_match_x("", "sdnse_address", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_address", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_address" id="sdnse_address_1" <% nvram_match_x("", "sdnse_address", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_address" id="sdnse_address_0" <% nvram_match_x("", "sdnse_address", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Skip nameserver rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_ns_on_of">
-                                                    <input type="checkbox" id="sdnse_ns_fake" <% nvram_match_x("", "sdnse_ns", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_ns", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_ns" id="sdnse_ns_1" <% nvram_match_x("", "sdnse_ns", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_ns" id="sdnse_ns_0" <% nvram_match_x("", "sdnse_ns", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Skip ipset rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_ipset_on_of">
-                                                    <input type="checkbox" id="sdnse_ipset_fake" <% nvram_match_x("", "sdnse_ipset", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_ipset", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_ipset" id="sdnse_ipset_1" <% nvram_match_x("", "sdnse_ipset", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_ipset" id="sdnse_ipset_0" <% nvram_match_x("", "sdnse_ipset", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Skip address SOA(#) rules</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_as_on_of">
-                                                    <input type="checkbox" id="sdnse_as_fake" <% nvram_match_x("", "sdnse_as", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_as", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_as" id="sdnse_as_1" <% nvram_match_x("", "sdnse_as", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_as" id="sdnse_as_0" <% nvram_match_x("", "sdnse_as", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Skip dual-stack selection</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_ipc_on_of">
-                                                    <input type="checkbox" id="sdnse_ipc_fake" <% nvram_match_x("", "sdnse_ipc", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_ipc", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_ipc" id="sdnse_ipc_1" <% nvram_match_x("", "sdnse_ipc", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_ipc" id="sdnse_ipc_0" <% nvram_match_x("", "sdnse_ipc", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										<tr> <th>Skip cache</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnse_cache_on_of">
-                                                    <input type="checkbox" id="sdnse_cache_fake" <% nvram_match_x("", "sdnse_cache", "1", "value=1 checked"); %><% nvram_match_x("", "sdnse_cache", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnse_cache" id="sdnse_cache_1" <% nvram_match_x("", "sdnse_cache", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnse_cache" id="sdnse_cache_0" <% nvram_match_x("", "sdnse_cache", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-										
-										</table>
-										</div>
-										<div id="wnd_sm_dns">
-										<table width="100%" cellpadding="4" cellspacing="0" class="table">
-										<tbody>
-                                        <tr>
-                                         <th width="50%">Enable:</th>
-										 <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdnss_enable_x_0_on_of">
-                                                    <input type="checkbox" id="sdnss_enable_x_0_fake" <% nvram_match_x("", "sdnss_enable_x_0", "1", "value=1 checked"); %><% nvram_match_x("", "sdnss_enable_x_0", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdnss_enable_x_0" id="sdnss_enable_x_0_1" <% nvram_match_x("", "sdnss_enable_x_0", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdnss_enable_x_0" id="sdnss_enable_x_0_0" <% nvram_match_x("", "sdnss_enable_x_0", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-											</tr>
-                                        <tr>
-                                         <th>Upstream name:</th>
-										 <td>
-                                                <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_name_x_0" value="<% nvram_get_x("", "sdnss_name_x_0"); %>" onKeyPress="return is_string(this,event);"/>
-                                            </td>
-											</tr>
-                                        <tr>
-                                         <th>Upstream address:</th>
-										 <td>
-                                                <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_ip_x_0" value="<% nvram_get_x("", "sdnss_ip_x_0"); %>" onKeyPress="return is_string(this,event);"/>
-                                            </td>
-											</tr>
-                                        <tr>
-                                         <th>Upstream server port:</th>
-										 <td>
-                                                <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_port_x_0" value="default" onKeyPress="return is_string(this,event);"/>
-											</td>
-											 </tr>
-                                        <tr>
-                                         <th>Upstream type</th>
-										 <td>
-                                          	<select name="sdnss_type_x_0" class="input" style="width: 200px">
-													<option value="tcp" <% nvram_match_x("","sdnss_type_x_0", "0","selected"); %>>tcp</option>
-													<option value="udp" <% nvram_match_x("","sdnss_type_x_0", "udp","selected"); %>>udp</option>
-													<option value="tls" <% nvram_match_x("","sdnss_type_x_0", "tls","selected"); %>>tls</option>
-													<option value="https" <% nvram_match_x("","sdnss_type_x_0", "https","selected"); %>>https</option>
-												</select>
-                                            </td>
-											</tr>
-                                        <tr>
-                                         <th>IP filter</th>
-										 <td>
-                                          	<select name="sdnss_ipc_x_0" class="input" style="width: 200px">
-													<option value="0" <% nvram_match_x("","sdnss_ipc_x_0", "0","selected"); %>>Disabled</option>
-													<option value="whitelist" <% nvram_match_x("","sdnss_ipc_x_0", "whitelist","selected"); %>>Whitelist</option>
-													<option value="blacklist" <% nvram_match_x("","sdnss_ipc_x_0", "blacklist","selected"); %>>Blacklist</option>
-												</select>
-                                            </td>
-                                            </tr>
-											<tr><th colspan="2" style="background-color: #E3E3E3;">A server group can be used to resolve gfwlist separately. Leave empty if you do not resolve gfwlist together with SS</th></tr>
-											 <tr>
-											 <th>Server group (empty = none):</th>
-										 <td>
-                                                <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_named_x_0" value="<% nvram_get_x("", "sdnss_named_x_0"); %>" />
-											</td>
-											 </tr>
-											  <tr>
-											 <th>Add to ipset (needed for resolving gfwlist):</th>
-										 <td>
-                                                <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_ipset_x_0" value="<% nvram_get_x("", "sdnss_ipset_x_0"); %>" />Note: enter an IP directly. For a domain such as https://ndns.233py.com/dns-query enter only ndns.233py.com.
-											</td>
-											 </tr>
-											 <tr>
-											 <th>Exclude server from the default group</th>
-										 <td>
-                                          	<select name="sdnss_non_x_0" class="input" style="width: 200px">
-													<option value="0" <% nvram_match_x("","sdnss_non_x_0", "0","selected"); %>>No</option>
-													<option value="1" <% nvram_match_x("","sdnss_non_x_0", "1","selected"); %>>Yes</option>
-												</select>
-                                            </td>
-                                            </tr>
-											</tbody>
-											</table>
-											<table width="100%" align="center" cellpadding="0" cellspacing="0" class="table">
-                                        <tr>
-                                            <td><center><input name="ManualRULESList2" type="submit" class="btn btn-primary" style="width: 100px" onclick="return markGroupRULES(this, 64, ' Add ');" value="Save"/></center></td>										
-                                        </tr>
-										
-										</table>
-<table width="100%" align="center" cellpadding="3" cellspacing="0" class="table">
-                                        <tr id="row_rules_caption">
-										 
-                                            <th width="10%">
-                                                Enable <i class="icon-circle-arrow-down"></i>
-                                            </th>
-											<th width="20%">
-                                                Name <i class="icon-circle-arrow-down"></i>
-                                            </th>
-											<th width="25%">
-                                                Address <i class="icon-circle-arrow-down"></i>
-                                            </th>
-											<th width="10%">
-                                                Port <i class="icon-circle-arrow-down"></i>
-                                            </th>
-											<th width="10%">
-                                                Protocol <i class="icon-circle-arrow-down"></i>
-                                            </th>
-											<th width="15%">
-                                                Filter <i class="icon-circle-arrow-down"></i>
-                                            </th>
-                                            <th width="5%">
-                                                <center><i class="icon-th-list"></i></center>
-                                            </th>
-                                        </tr>
-                                        <tr id="row_rules_body" >
-                                            <td colspan="7" style="border-top: 0 none; padding: 0px;">
-                                                <div id="MRULESList_Block"></div>
-                                            </td>
-                                        </tr>
-										</table>
-										</div>
-										<div id="wnd_sm_cou">
-										<table width="100%" cellpadding="2" cellspacing="0" class="table">
-										<tr>
-											<td colspan="7" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script9')"><span>Domain addresses:</span></a>
-												<div id="script9" style="display:none;">
-													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_address.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_address.conf",""); %></textarea>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td colspan="6" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script10')"><span>IP blacklist:</span></a>
-												<div id="script10" style="display:none;">
-													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_blacklist-ip.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_blacklist-ip.conf",""); %></textarea>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td colspan="6" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script12')"><span>IP whitelist:</span></a>
-												<div id="script12" style="display:none;">
-													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_whitelist-ip.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_whitelist-ip.conf",""); %></textarea>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td colspan="6" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script11')"><span>Custom settings:</span></a>
-												<div id="script11">
-													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_custom.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_custom.conf",""); %></textarea>
-												</div>
-											</td>
-										</tr>
-										<tr> <th>Generate coredump
-										</th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                <div id="sdns_coredump_on_of">
-                                                    <input type="checkbox" id="sdns_coredump_fake" <% nvram_match_x("", "sdns_coredump", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_coredump", "0", "value=0"); %>>
-                                                </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="sdns_coredump" id="sdns_coredump_1" <% nvram_match_x("", "sdns_coredump", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="sdns_coredump" id="sdns_coredump_0" <% nvram_match_x("", "sdns_coredump", "0", "checked"); %>><#checkbox_No#>
-                                                </div>
-                                            </td>
-											
-                                        </tr>
-										</table>
-										</div>										
-                                   <table class="table">									
-                                        <tr>
-                                            <td colspan="6">
-                                                <center><input class="btn btn-primary" style="width: 219px" type="button" value="<#CTL_apply#>" onclick="applyRule()" /></center>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    </form>
-    <div id="footer"></div>
+	<div id="footer"></div>
 </div>
 
 </body>

@@ -723,6 +723,8 @@ struct nvram_pair router_defaults[] = {
 #if defined(APP_SMARTDNS)	
 	/*SmartDns*/
 	{ "sdns_enable", "0" },
+	{ "doh_server1", "1.1.1.1" },
+	{ "doh_server2", "8.8.8.8" },
 	{ "snds_name", "smartdns" },
 	{ "sdns_port", "6053" },
 	{ "sdns_tcp_server", "0" },
@@ -827,6 +829,8 @@ struct nvram_pair router_defaults[] = {
 #if defined(APP_SMARTDNS)
 	/*SmartDns*/
 	{ "sdns_enable", "0" },
+	{ "doh_server1", "1.1.1.1" },
+	{ "doh_server2", "8.8.8.8" },
 	{ "snds_name", "smartdns" },
 	{ "sdns_port", "6053" },
 	{ "sdns_tcp_server", "0" },

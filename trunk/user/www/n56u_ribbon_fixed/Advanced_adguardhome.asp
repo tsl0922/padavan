@@ -121,7 +121,7 @@ function done_validating(action){
 							<div>
                             <ul class="nav nav-tabs" style="margin-bottom: 10px;">
 								<li id="sdnslink" style="display:none">
-                                    <a href="Advanced_smartdns.asp"><#menu5_24#></a>
+                                    <a href="Advanced_smartdns.asp">DNS over HTTPS</a>
                                 </li>
 								 <li class="active">
                                     <a href="Advanced_adguardhome.asp"><#menu5_33#></a>
