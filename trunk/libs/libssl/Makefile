@@ -53,7 +53,7 @@ romfs:
 	$(INSTALL_DIR) $(ROMFSDIR)/etc_ro
 	$(INSTALL_DATA) ./openssl.cnf $(ROMFSDIR)/etc_ro/openssl.cnf
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_OPENSSL_EXE),y)
-	$(INSTALL_DIR) $(ROMFSDIR)/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/bin/openssl $(ROMFSDIR)/bin/
+	$(INSTALL_DIR) $(ROMFSDIR)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/bin/openssl $(ROMFSDIR)/usr/bin/
 endif
 
