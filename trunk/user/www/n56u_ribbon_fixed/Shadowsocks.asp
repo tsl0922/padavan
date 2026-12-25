@@ -173,7 +173,7 @@ setTimeout('document.getElementById("btn_ctime").style.display="none";',1000);
 					!document.form.ss_date_x_Tue.checked && !document.form.ss_date_x_Wed.checked &&
 					!document.form.ss_date_x_Thu.checked && !document.form.ss_date_x_Fri.checked &&
 					!document.form.ss_date_x_Sat.checked && document.form.ss_schedule_enable_x[0].checked) {
-					alert(Untranslated.filter_lw_date_valid);
+					alert("Please select at least one day.");
 					document.form.ss_date_x_Sun.focus();
 					return false;
 				}

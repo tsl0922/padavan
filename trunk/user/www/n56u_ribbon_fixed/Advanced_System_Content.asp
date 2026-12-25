@@ -147,7 +147,7 @@ function validForm(){
 		!document.form.reboot_date_x_Thu.checked && !document.form.reboot_date_x_Fri.checked &&
 		!document.form.reboot_date_x_Sat.checked && document.form.reboot_schedule_enable_x[0].checked)
 		{
-			alert(Untranslated.filter_lw_date_valid);
+			alert("Please select at least one day.");
 			document.form.reboot_date_x_Sun.focus();
 			return false;
 		}
