@@ -134,6 +134,9 @@ function done_validating(action){
 								<li class="active">
                                     <a href="Advanced_wireguard.asp"><#menu5_35_1#></a>
                                 </li>
+								<li>
+                                    <a href="Advanced_wireguard_srv.asp">WireGuard Server</a>
+                                </li>
                             </ul>
                         </div>
 								<div class="row-fluid">

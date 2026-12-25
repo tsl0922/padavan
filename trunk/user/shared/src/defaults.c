@@ -803,6 +803,12 @@ struct nvram_pair router_defaults[] = {
 	{ "wireguard_localkey", "" },
 	{ "wireguard_peerip", "" },
 	{ "wireguard_peerkey", "" },
+	{ "wgs_enable", "0" },
+	{ "wgs_port", "51820" },
+	{ "wgs_addr", "10.7.0.1" },
+	{ "wgs_key", "" },
+	{ "wgs_host", "" },
+	{ "wgs_access", "0" },
 #endif
 
 #if defined(APP_SQM)

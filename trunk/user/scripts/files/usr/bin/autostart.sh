@@ -22,6 +22,12 @@ logger -t "Autostart" "Starting SmartDNS"
 fi
 
 
+# the server does not need a working internet connection to start
+if [ "$(nvram get wgs_enable)" = 1 ] ; then
+logger -t "Autostart" "Starting wireguard server"
+/usr/bin/wireguard.sh start_server
+fi
+
 logger -t "Autostart" "Checking whether the router is connected to the internet!"
 count=0
 while :
@@ -83,7 +89,7 @@ fi
 
 if [ $(nvram get wireguard_enable) = 1 ] ; then
 logger -t "Autostart" "Starting wireguard"
-/usr/bin/wireguard.sh start
+/usr/bin/wireguard.sh start_client
 fi
 
 if [ $(nvram get sqm_enable) = 1 ] ; then

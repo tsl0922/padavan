@@ -220,6 +220,7 @@ ifneq ($(CONFIG_FIRMWARE_INCLUDE_DDNSTO),y)
 endif
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_WIREGUARD),y)
 	rm -f $(INSTALLDIR)/www/Advanced_wireguard.asp
+	rm -f $(INSTALLDIR)/www/Advanced_wireguard_srv.asp
 endif
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_ALDRIVER),y)
 	rm -f $(INSTALLDIR)/www/Advanced_aliyundrive.asp
