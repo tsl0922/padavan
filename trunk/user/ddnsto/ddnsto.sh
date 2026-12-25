@@ -1,7 +1,7 @@
 #!/bin/sh
 
 start_zero() {
-	logger -t "DDNSTO" "正在启动DDNSTO"
+	logger -t "DDNSTO" "Starting DDNSTO"
 	kill_z
 	/usr/bin/ddnsto -u "$(nvram get ddnsto_id)" >/dev/null 2>&1 &
 
@@ -9,7 +9,7 @@ start_zero() {
 kill_z() {
 	ddnsto_process=$(pidof ddnsto)
 	if [ -n "$ddnsto_process" ]; then
-		logger -t "DDNSTO" "关闭进程..."
+		logger -t "DDNSTO" "Stopping the process..."
 		killall ddnsto >/dev/null 2>&1
 		kill -9 "$ddnsto_process" >/dev/null 2>&1
 	fi

@@ -479,8 +479,7 @@ void stop_wireguard(void){
 }
 
 void start_wireguard(void){
-	int wireguard_enable = nvram_get_int("wireguard_enable");
-	if ( wireguard_enable == 1)
+	if (nvram_match("wireguard_enable", "1") || nvram_match("wgs_enable", "1"))
 		eval("/usr/bin/wireguard.sh","start");
 }
 

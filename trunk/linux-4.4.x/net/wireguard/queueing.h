@@ -12,6 +12,7 @@
 #include <linux/ip.h>
 #include <linux/ipv6.h>
 #include <net/ip_tunnels.h>
+#include <net/ra_nat.h>
 
 struct wg_device;
 struct wg_peer;
@@ -81,6 +82,11 @@ static inline void wg_reset_packet(struct sk_buff *skb, bool encapsulating)
 	u8 sw_hash = skb->sw_hash;
 
 	skb_scrub_packet(skb, true);
+	/* The packet now belongs to another flow. Drop the MTK PPE info of the
+	 * original one, otherwise hw_nat binds the flow entry to wrong headers
+	 * and the following packets bypass the tunnel.
+	 */
+	hwnat_check_magic_tag(skb);
 	memset(&skb->headers_start, 0,
 	       offsetof(struct sk_buff, headers_end) -
 		       offsetof(struct sk_buff, headers_start));

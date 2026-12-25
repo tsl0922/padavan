@@ -723,6 +723,8 @@ struct nvram_pair router_defaults[] = {
 #if defined(APP_SMARTDNS)	
 	/*SmartDns*/
 	{ "sdns_enable", "0" },
+	{ "doh_server1", "1.1.1.1" },
+	{ "doh_server2", "8.8.8.8" },
 	{ "snds_name", "smartdns" },
 	{ "sdns_port", "6053" },
 	{ "sdns_tcp_server", "0" },
@@ -803,6 +805,12 @@ struct nvram_pair router_defaults[] = {
 	{ "wireguard_localkey", "" },
 	{ "wireguard_peerip", "" },
 	{ "wireguard_peerkey", "" },
+	{ "wgs_enable", "0" },
+	{ "wgs_port", "51820" },
+	{ "wgs_addr", "10.7.0.1" },
+	{ "wgs_key", "" },
+	{ "wgs_host", "" },
+	{ "wgs_access", "0" },
 #endif
 
 #if defined(APP_SQM)
@@ -821,6 +829,8 @@ struct nvram_pair router_defaults[] = {
 #if defined(APP_SMARTDNS)
 	/*SmartDns*/
 	{ "sdns_enable", "0" },
+	{ "doh_server1", "1.1.1.1" },
+	{ "doh_server2", "8.8.8.8" },
 	{ "snds_name", "smartdns" },
 	{ "sdns_port", "6053" },
 	{ "sdns_tcp_server", "0" },

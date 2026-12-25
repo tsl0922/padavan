@@ -499,6 +499,11 @@ start_dns_dhcpd(int is_ap_mode)
 	fprintf(fp, "tftp-no-fail\n");
 #endif
 
+#if defined(APP_SMARTDNS)
+	/* created by smartdns.sh while DNS over HTTPS is running */
+	if (is_dns_used && access(DNS_DOH_CONF, R_OK) == 0)
+		fprintf(fp, "conf-file=%s\n", DNS_DOH_CONF);
+#endif
 	fprintf(fp, "conf-file=%s/dnsmasq.conf\n", storage_dir);
 	fclose(fp);
 	if (is_dns_used)

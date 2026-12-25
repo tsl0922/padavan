@@ -755,6 +755,22 @@ get_sshd_bfp_time(int bfp_mode)
 	return i_bfp_time;
 }
 
+#if defined (APP_WIREGUARD)
+#define WGS_SUBNET_MASK		"255.255.255.0"
+
+static int
+is_wgs_enabled(void)
+{
+	return (nvram_match("wgs_enable", "1") && is_valid_ipv4(nvram_safe_get("wgs_addr"))) ? 1 : 0;
+}
+
+static int
+get_wgs_port(void)
+{
+	return nvram_safe_get_int("wgs_port", 51820, 1, 65535);
+}
+#endif
+
 static int
 ipt_filter_rules(char *man_if, char *wan_if, char *lan_if, char *lan_ip,
                  char *logaccept, char *logdrop, int tcp_mss_need)
@@ -967,6 +983,20 @@ ipt_filter_rules(char *man_if, char *wan_if, char *lan_if, char *lan_ip,
 			}
 		}
 #endif
+#if defined (APP_WIREGUARD)
+		if (is_wgs_enabled()) {
+			/* accept WireGuard */
+			fprintf(fp, "-A %s -p %s --dport %d -j %s\n", dtype, "udp", get_wgs_port(), logaccept);
+			
+			/* accept WireGuard clients to router (DNS only, if LAN access is denied) */
+			if (nvram_get_int("wgs_access") == 2) {
+				fprintf(fp, "-A %s -i %s -p %s --dport %d -j %s\n", dtype, IFNAME_SERVER_WG, "udp", 53, "ACCEPT");
+				fprintf(fp, "-A %s -i %s -p %s --dport %d -j %s\n", dtype, IFNAME_SERVER_WG, "tcp", 53, "ACCEPT");
+			} else {
+				fprintf(fp, "-A %s -i %s -j %s\n", dtype, IFNAME_SERVER_WG, "ACCEPT");
+			}
+		}
+#endif
 		if (i_vpns_enable) {
 			int i_need_vpnlist = 1;
 #if defined (APP_OPENVPN)
@@ -1071,6 +1101,10 @@ ipt_filter_rules(char *man_if, char *wan_if, char *lan_if, char *lan_ip,
 			if (vpns_if)
 				fprintf(fp, "-A %s%s -i %s -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n", dtype, "", vpns_if);
 		}
+#if defined (APP_WIREGUARD)
+		if (is_wgs_enabled())
+			fprintf(fp, "-A %s%s -o %s -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n", dtype, "", IFNAME_SERVER_WG);
+#endif
 	} else {
 		fprintf(fp, "-A %s%s -o %s -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n", dtype, " !", lan_if);
 	}
@@ -1116,6 +1150,19 @@ ipt_filter_rules(char *man_if, char *wan_if, char *lan_if, char *lan_ip,
 				fprintf(fp, "-A %s -p icmp ! --icmp-type %s -j %s\n", dtype, "echo-request", logaccept);
 		}
 		
+#if defined (APP_WIREGUARD)
+		/* Accept WireGuard server client's traffic */
+		if (is_wgs_enabled()) {
+			int i_wgs_access = nvram_get_int("wgs_access");
+			
+			if (i_wgs_access == 1)
+				fprintf(fp, "-A %s -i %s -o %s -j %s\n", dtype, IFNAME_SERVER_WG, lan_if, "ACCEPT");
+			else if (i_wgs_access == 2)
+				fprintf(fp, "-A %s -i %s -o %s -j %s\n", dtype, IFNAME_SERVER_WG, wan_if, "ACCEPT");
+			else
+				fprintf(fp, "-A %s -i %s -j %s\n", dtype, IFNAME_SERVER_WG, "ACCEPT");
+		}
+#endif
 		/* Accept VPN server client's outbound traffic */
 		if (i_vpns_enable) {
 			int i_need_vpnlist = 1;
@@ -1505,6 +1552,10 @@ ip6t_filter_rules(char *man_if, char *wan_if, char *lan_if,
 			}
 		}
 #endif
+#if defined (APP_WIREGUARD)
+		if (is_wgs_enabled())
+			fprintf(fp, "-A %s -p %s --dport %d -j %s\n", dtype, "udp", get_wgs_port(), logaccept);
+#endif
 		if (nvram_match("vpns_enable", "1")) {
 			int i_vpns_type = nvram_get_int("vpns_type");
 #if defined (APP_OPENVPN)
@@ -1825,6 +1876,19 @@ ipt_nat_rules(char *man_if, char *man_ip,
 		if (vpnc_if && i_vpnc_sfw != 2)
 			include_masquerade(fp, vpnc_if, NULL, lan_net, 0);
 		
+#if defined (APP_WIREGUARD)
+		/* masquerade WireGuard client connection */
+		if (nvram_match("wireguard_enable", "1"))
+			fprintf(fp, "-A %s -o %s -j MASQUERADE\n", "POSTROUTING", IFNAME_CLIENT_WG);
+		
+		/* masquerade WAN connection for WireGuard server clients */
+		if (is_wgs_enabled() && nvram_get_int("wgs_access") != 1) {
+			char wgs_net[24] = {0};
+			ip2class(nvram_safe_get("wgs_addr"), WGS_SUBNET_MASK, wgs_net, sizeof(wgs_net));
+			if (strcmp(wgs_net, lan_net) != 0)
+				include_masquerade(fp, wan_if, wan_ip, wgs_net, 0);
+		}
+#endif
 		/* masquerade WAN connection for VPN server clients */
 		if (i_vpns_enable) {
 			char vpn_net[24] = {0};
@@ -1942,6 +2006,11 @@ ipt_nat_rules(char *man_if, char *man_ip,
 			unsigned int vpn_proto_mask = 0;
 #if defined (APP_OPENVPN)
 			unsigned int ovpns_hash = 0, ovpnc_hash = 0;
+#endif
+#if defined (APP_WIREGUARD)
+			/* skip DMZ for local WireGuard server */
+			if (is_wgs_enabled())
+				fprintf(fp, "-A %s -p %s --dport %d -j RETURN\n", dtype, "udp", get_wgs_port());
 #endif
 			/* skip DMZ for local VPN server */
 			if (i_vpns_enable) {

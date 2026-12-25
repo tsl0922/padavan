@@ -9,7 +9,7 @@ no-resolv
 server=127.0.0.1#5335
 EOF
     /sbin/restart_dhcpd
-    logger -t "AdGuardHome" "添加DNS转发到5335端口"
+    logger -t "AdGuardHome" "Adding DNS forwarding to port 5335"
   fi
 }
 
@@ -35,7 +35,7 @@ set_iptable()
       ip6tables -t nat -A PREROUTING -p tcp -d $IP --dport 53 -j REDIRECT --to-ports 5335 >/dev/null 2>&1
       ip6tables -t nat -A PREROUTING -p udp -d $IP --dport 53 -j REDIRECT --to-ports 5335 >/dev/null 2>&1
     done
-      logger -t "AdGuardHome" "重定向53端口"
+      logger -t "AdGuardHome" "Redirecting port 53"
   fi
 }
 
@@ -133,13 +133,13 @@ start_adg(){
 	getconfig
 	change_dns
 	set_iptable
-	logger -t "AdGuardHome" "启动 AdGuardHome"
+	logger -t "AdGuardHome" "Starting AdGuardHome"
 	eval "AdGuardHome -c $adg_file -w /tmp/AdGuardHome -v" &
 }
 
 stop_adg(){
   rm -rf /tmp/AdGuardHome
-  logger -t "AdGuardHome" "停止 AdGuardHome"
+  logger -t "AdGuardHome" "Stopping AdGuardHome"
   killall -9 AdGuardHome
   del_dns
   clear_iptable

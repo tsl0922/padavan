@@ -70,7 +70,7 @@ if [ "$1" = "o" ] ; then
 fi
 if [ "$1" = "x" ] ; then
 	if [ -f $relock ] ; then
-		logger -t "【aliddns】" "多次尝试启动失败，等待【"`cat $relock`"分钟】后自动尝试重新启动"
+		logger -t "[aliddns]" "Failed to start after several attempts, will retry automatically in ["`cat $relock`" minutes]"
 		exit 0
 	fi
 	aliddns_renum=${aliddns_renum:-"0"}
@@ -79,7 +79,7 @@ if [ "$1" = "x" ] ; then
 	if [ "$aliddns_renum" -gt "2" ] ; then
 		I=19
 		echo $I > $relock
-		logger -t "【aliddns】" "多次尝试启动失败，等待【"`cat $relock`"分钟】后自动尝试重新启动"
+		logger -t "[aliddns]" "Failed to start after several attempts, will retry automatically in ["`cat $relock`" minutes]"
 		while [ $I -gt 0 ]; do
 			I=$(($I - 1))
 			echo $I > $relock
@@ -113,7 +113,7 @@ aliddns_check () {
 
 aliddns_get_status
 if [ "$aliddns_enable" != "1" ] && [ "$needed_restart" = "1" ] ; then
-	[ ! -z "$(ps -w | grep "$scriptname keep" | grep -v grep )" ] && logger -t "【aliddns动态域名】" "停止 aliddns" && aliddns_close
+	[ ! -z "$(ps -w | grep "$scriptname keep" | grep -v grep )" ] && logger -t "[aliddns]" "Stopping aliddns" && aliddns_close
 	{ kill_ps "$scriptname" exit0; exit 0; }
 fi
 if [ "$aliddns_enable" = "1" ] ; then
@@ -129,7 +129,7 @@ fi
 
 aliddns_keep () {
 aliddns_start
-logger -t "【AliDDNS动态域名】" "守护进程启动"
+logger -t "[AliDDNS]" "Watchdog started"
 while true; do
 sleep $aliddns_interval
 [ ! -s "`which curl`" ] && aliddns_restart
@@ -280,7 +280,7 @@ esac
 		;;
 	*)
 		echo "Get Record Info Failed!"
-		#logger -t "【AliDDNS动态域名】" "获取记录信息失败！"
+		#logger -t "[AliDDNS]" "获取记录信息失败！"
 		return 1
 		;;
 	esac
@@ -368,22 +368,22 @@ done
 if [ "$aliddns_record_id" = "" ] ; then
 	aliddns_record_id=`add_record | get_recordid`
 	echo "added record $aliddns_record_id"
-	logger -t "【AliDDNS动态域名】" "添加的记录  $aliddns_record_id"
+	logger -t "[AliDDNS]" "Added record  $aliddns_record_id"
 else
 	update_record $aliddns_record_id
 	echo "updated record $aliddns_record_id"
-	logger -t "【AliDDNS动态域名】" "更新的记录  $aliddns_record_id"
+	logger -t "[AliDDNS]" "Updated record  $aliddns_record_id"
 fi
 # save to file
 if [ "$aliddns_record_id" = "" ] ; then
 	# failed
-	nvram set aliddns_last_act="`date "+%Y-%m-%d %H:%M:%S"`   更新失败"
-	logger -t "【AliDDNS动态域名】" "更新失败"
+	nvram set aliddns_last_act="`date "+%Y-%m-%d %H:%M:%S"`   Update failed"
+	logger -t "[AliDDNS]" "Update failed"
 	return 1
 else
 	nvram set aliddns_record_id="$aliddns_record_id"
-	nvram set aliddns_last_act="`date "+%Y-%m-%d %H:%M:%S"`   成功更新：$hostIP"
-	logger -t "【AliDDNS动态域名】" "成功更新： $hostIP"
+	nvram set aliddns_last_act="`date "+%Y-%m-%d %H:%M:%S"`   Updated: $hostIP"
+	logger -t "[AliDDNS]" "Updated:  $hostIP"
 	return 0
 fi
 
@@ -399,7 +399,7 @@ arDdnsCheck() {
 	hostIP=`echo $hostIP | head -n1 | cut -d' ' -f1`
 	if [ -z $(echo "$hostIP" | grep : | grep -v "\.") ] && [ "$IPv6" = "1" ] ; then 
 		IPv6=0
-		logger -t "【AliDDNS动态域名】" "错误！$hostIP 获取目前 IPv6 失败，请在脚本更换其他获取地址，保证取得IPv6地址(例如:ff03:0:0:0:0:0:0:c1)"
+		logger -t "[AliDDNS]" "Error! $hostIP Failed to get the current IPv6 address. Use another lookup URL in the script that returns an IPv6 address (e.g. ff03:0:0:0:0:0:0:c1)"
 		return 1
 	fi
 	if [ "$hostIP"x = "x"  ] ; then
@@ -416,7 +416,7 @@ arDdnsCheck() {
 			[ "$hostIP"x = "x"  ] && hostIP=`curl -L -k -s http://pv.sohu.com/cityjson?ie=utf-8 | grep -E -o '([0-9]+\.){3}[0-9]+' | head -n1 | cut -d' ' -f1`
 		fi
 		if [ "$hostIP"x = "x"  ] ; then
-			logger -t "【AliDDNS动态域名】" "错误！获取目前 IP 失败，请在脚本更换其他获取地址"
+			logger -t "[AliDDNS]" "Error! Failed to get the current IP. Use another lookup URL in the script"
 			return 1
 		fi
 	fi
@@ -429,21 +429,21 @@ arDdnsCheck() {
 	fi
 	echo "lastIP: ${lastIP}"
 	if [ "$lastIP" != "$hostIP" ] ; then
-		logger -t "【AliDDNS动态域名】" "开始更新 ${2}.${1} 域名 IP 指向"
-		logger -t "【AliDDNS动态域名】" "目前 IP: ${hostIP}"
-		logger -t "【AliDDNS动态域名】" "上次 IP: ${lastIP}"
+		logger -t "[AliDDNS]" "Updating the IP of domain ${2}.${1}"
+		logger -t "[AliDDNS]" "Current IP: ${hostIP}"
+		logger -t "[AliDDNS]" "Previous IP: ${lastIP}"
 		sleep 1
 		postRS=$(arDdnsUpdate $1 $2)
 		if [ $? -eq 0 ]; then
 			echo "postRS: ${postRS}"
-			logger -t "【AliDDNS动态域名】" "更新动态DNS记录成功！"
+			logger -t "[AliDDNS]" "Dynamic DNS record updated!"
 			return 0
 		else
 			echo ${postRS}
-			logger -t "【AliDDNS动态域名】" "更新动态DNS记录失败！请检查您的网络。"
+			logger -t "[AliDDNS]" "Failed to update the dynamic DNS record! Check your network."
 			if [ "$IPv6" = "1" ] ; then 
 				IPv6=0
-				logger -t "【AliDDNS动态域名】" "错误！$hostIP 获取目前 IPv6 失败，请在脚本更换其他获取地址，保证取得IPv6地址(例如:ff03:0:0:0:0:0:0:c1)"
+				logger -t "[AliDDNS]" "Error! $hostIP Failed to get the current IPv6 address. Use another lookup URL in the script that returns an IPv6 address (e.g. ff03:0:0:0:0:0:0:c1)"
 				return 1
 			fi
 			return 1
@@ -459,10 +459,10 @@ initconfig () {
 
 if [ ! -s "/etc/storage/ddns_script.sh" ] ; then
 cat > "/etc/storage/ddns_script.sh" <<-\EEE
-# 自行测试哪个代码能获取正确的IP，删除前面的#可生效
+# Test which command returns the correct IP. Remove the leading # to enable it
 arIpAddress () {
-# IPv4地址获取
-# 获得外网地址
+# Get the IPv4 address
+# Get the external address
 pppoemwan=`nvram get pppoemwan_enable`
 if [ "$pppoemwan" -ne 0 ]; then
         curl --interface ppp0 -L -k -s "http://members.3322.org/dyndns/getip" | grep -E -o '([0-9]+\.){3}[0-9]+' | head -n1 | cut -d' ' -f1
@@ -482,7 +482,7 @@ fi
 fi
 }
 arIpAddress6 () {
-# IPv6地址获取
+# Get the IPv6 address
 # 因为一般ipv6没有nat ipv6的获得可以本机获得
 ifconfig $(nvram get wan0_ifname_t) | awk '/Global/{print $3}' | awk -F/ '{print $1}'
 }

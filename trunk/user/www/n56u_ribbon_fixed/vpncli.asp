@@ -46,7 +46,7 @@ ip6_service = '<% nvram_get_x("", "ip6_service"); %>';
 
 function initial(){
 	show_banner(0);
-	show_menu(4, -1, 0);
+	show_menu(5, 21, found_app_vpnsvr() ? 2 : 1);
 	show_footer();
 
 	if (!found_app_ovpn())

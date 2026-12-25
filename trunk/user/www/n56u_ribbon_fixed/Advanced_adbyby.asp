@@ -335,11 +335,11 @@ function showMDHCPList(){
 	else{
 	    for(var i = 0; i < m_dhcp.length; i++){
 		if(m_dhcp[i][3] == 0)
-		adbybyiproad="直连模式";
+		adbybyiproad="Direct mode";
 		else if(m_dhcp[i][3] == 1){
-		adbybyiproad="全局模式";
+		adbybyiproad="Global mode";
 		}else if(m_dhcp[i][3] == 2){
-		adbybyiproad="Plus+模式";
+		adbybyiproad="Plus+ mode";
 		}
 		code +='<tr id="row' + i + '">';
 		code +='<td width="25%">&nbsp;' + m_dhcp[i][0] + '</td>';
@@ -365,9 +365,9 @@ function showMRULESList(){
 	else{
 	    for(var i = 0; i < m_rules.length; i++){
 		if(m_rules[i][1] == 0)
-		adbybyrulesroad="已禁用";
+		adbybyrulesroad="Disabled";
 		else{
-		adbybyrulesroad="已启用";
+		adbybyrulesroad="Enabled";
 		}
 		code +='<tr id="rowrl' + i + '">';
 		code +='<td width="75%">&nbsp;' + m_rules[i][0] + '</td>';
@@ -458,20 +458,20 @@ function changeBgColorrl(obj, num){
                         </div>
 								<div class="row-fluid">
 									<div id="tabMenu" class="submenuBlock"></div>
-									<div class="alert alert-info" style="margin: 10px;">广告屏蔽大师 Plus + 可以全面过滤各种横幅、弹窗、视频广告，同时阻止跟踪、隐私窃取及各种恶意网站<br />
-									<div>Plus + 版本可以和 Hosts 结合方式运行，过滤广告不损失带宽</div>
-									<div>anti-AD项目地址:<a href="https://github.com/privacy-protection-tools/anti-AD">https://github.com/privacy-protection-tools/anti-AD</a></div>
-									<div>静态规则：【<% nvram_get_x("", "adbyby_ltime"); %>】 | 视频规则：【<% nvram_get_x("", "adbyby_vtime"); %>】</div>
-									<div>anti-AD规则：【<% nvram_get_x("", "anti_ad_count"); %>】条 | Hosts AD：【<% nvram_get_x("", "adbyby_hostsad"); %>】条</div>
-									<div>第三方规则：【<% nvram_get_x("", "adbyby_user"); %>】条</div>
+									<div class="alert alert-info" style="margin: 10px;">Adbyby Plus+ filters banner, pop-up and video ads, and also blocks tracking, privacy theft and malicious websites<br />
+									<div>The Plus+ version can run together with Hosts and filters ads without losing bandwidth</div>
+									<div>anti-AD project: <a href="https://github.com/privacy-protection-tools/anti-AD">https://github.com/privacy-protection-tools/anti-AD</a></div>
+									<div>Static rules: [<% nvram_get_x("", "adbyby_ltime"); %>] | Video rules: [<% nvram_get_x("", "adbyby_vtime"); %>]</div>
+									<div>anti-AD rules: [<% nvram_get_x("", "anti_ad_count"); %>] | Hosts AD: [<% nvram_get_x("", "adbyby_hostsad"); %>]</div>
+									<div>Third-party rules: [<% nvram_get_x("", "adbyby_user"); %>]</div>
 									<div> </div>
 									</div>
 									<table width="100%" align="center" cellpadding="4" cellspacing="0" class="table">
-									<tr> <th>运行状态:</th>
+									<tr> <th>Status:</th>
                                             <td id="adbyby_status" colspan="3"></td>
                                         </tr>
 										<tr >
-											<th width="50%">启用 Adbyby 功能 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</th>
+											<th width="50%">Enable Adbyby &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</th>
 											<td>
 													<div class="main_itoggle">
 													<div id="adbyby_enable_on_of">
@@ -486,34 +486,34 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<th width="50%">
-											<a class="help_tooltip" href="javascript: void(0)" onmouseover="openTooltip(this, 0, 1);">过滤方案选择:</a></th>
+											<a class="help_tooltip" href="javascript: void(0)" onmouseover="openTooltip(this, 0, 1);">Filtering Mode:</a></th>
 											<td>
 												<select name="adbyby_set" class="input">
-													<option value="0" <% nvram_match_x("","adbyby_set", "0","selected"); %>>全局模式，过滤效果最强，但可能造成网络卡顿</option>
-													<option value="1" <% nvram_match_x("","adbyby_set", "1","selected"); %>>Plus + 模式(只过滤列表内域名结合ABP名单,推荐)</option>
-													<option value="2" <% nvram_match_x("","adbyby_set", "2","selected"); %>>内网IP列表控制模式</option>
+													<option value="0" <% nvram_match_x("","adbyby_set", "0","selected"); %>>Global mode, strongest filtering, but may slow down the network</option>
+													<option value="1" <% nvram_match_x("","adbyby_set", "1","selected"); %>>Plus+ mode (filters only listed domains plus the ABP list, recommended)</option>
+													<option value="2" <% nvram_match_x("","adbyby_set", "2","selected"); %>>LAN IP list control mode</option>
 												</select>
 											</td>
 										</tr>
 										<tr id="adbyby_update_tr">
-											<th>规则自动更新:</th>
+											<th>Automatic Rule Update:</th>
 											<td>
 												<select name="adbyby_update" class="input" style="width: 60px;">
-													<option value="0" <% nvram_match_x("","adbyby_update", "0","selected"); %>>每天</option>
-													<option value="1" <% nvram_match_x("","adbyby_update", "1","selected"); %>>每隔</option>
-													<option value="2" <% nvram_match_x("","adbyby_update", "2","selected"); %>>关闭</option>
+													<option value="0" <% nvram_match_x("","adbyby_update", "0","selected"); %>>Every day at</option>
+													<option value="1" <% nvram_match_x("","adbyby_update", "1","selected"); %>>Every</option>
+													<option value="2" <% nvram_match_x("","adbyby_update", "2","selected"); %>>Off</option>
 												</select>
 												 <select name="adbyby_update_hour" id="adbyby_update_hour" class="input" style="width: 50px">
 
-                                                </select>时
+                                                </select> h
 												<select name="adbyby_update_min" id="adbyby_update_min" class="input" style="width: 50px">
 
-                                                </select>分
+                                                </select> min
 											</td>
 										</tr>
 										<tr>
 											<th width="50%">
-											拦截 Apple iOS 的OTA更新:</th>
+											Block Apple iOS OTA Updates:</th>
 											<td>
 													<div class="main_itoggle">
 													<div id="block_ios_on_of">
@@ -528,7 +528,7 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<th width="50%">
-											拦截 抖音 APP 和网站:</th>
+											Block the Douyin App and Website:</th>
 											<td>
 													<div class="main_itoggle">
 													<div id="block_douyin_on_of">
@@ -543,7 +543,7 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<th width="50%">
-											<a class="help_tooltip" href="javascript: void(0)" onmouseover="openTooltip(this, 2, 1);">加载anti-AD项目规则:</a></th>
+											<a class="help_tooltip" href="javascript: void(0)" onmouseover="openTooltip(this, 2, 1);">Load anti-AD Project Rules:</a></th>
 											<td>
 													<div class="main_itoggle">
 													<div id="anti_ad_on_of">
@@ -557,13 +557,13 @@ function changeBgColorrl(obj, num){
 											</td>
 										</tr>
 										<tr>
-                                            <th width="50%">加载anti-AD下载地址:</th>
+                                            <th width="50%">anti-AD Download URL:</th>
                                             <td>
                                                 <input type="text"  class="input" size="60" name="anti_ad_link" value="<% nvram_get_x("","anti_ad_link"); %>" />
                                             </td>
                                         </tr>
 										<tr>
-											<th width="50%">加载hosts规则</th>
+											<th width="50%">Load Hosts Rules</th>
 											<td>
 													<div class="main_itoggle">
 													<div id="hosts_ad_on_of">
@@ -578,7 +578,7 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<td colspan="3">
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script15')"><span>hosts规则下载列表(一行一个地址):</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script15')"><span>Hosts rules download list (one URL per line):</span></a>
 												<div id="script15">
 													<textarea rows="8" wrap="off" spellcheck="false" maxlength="314571" class="span12" name="scripts.adbyby_host.sh" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.adbyby_host.sh",""); %></textarea>
 												</div>
@@ -587,10 +587,10 @@ function changeBgColorrl(obj, num){
 										</table>
 										<table width="100%" align="center" cellpadding="4" cellspacing="0" class="table">
                                         <tr>
-                                            <th colspan="5" id="GWStatic" style="background-color: #E3E3E3;">自定义IP过滤设置</th>
+                                            <th colspan="5" id="GWStatic" style="background-color: #E3E3E3;">Custom IP Filtering</th>
                                         </tr>
                                         <tr>
-                                            <th colspan="2" width="50%">启用内网过滤控制</th>
+                                            <th colspan="2" width="50%">Enable LAN Filtering Control</th>
                                             <td colspan="2" width="50%">
                                                 <div class="main_itoggle">
                                                     <div id="adbyby_ip_x_on_of">
@@ -617,7 +617,7 @@ function changeBgColorrl(obj, num){
                                                 <#LANHostConfig_ManualName_itemname#> <a href="javascript:sortbyName();" style="outline:0;"><i class="icon-circle-arrow-down"></i></a>
                                             </th>
 											<th width="20%">
-                                                过滤模式 <a href="javascript:sortbyName();" style="outline:0;"><i class="icon-circle-arrow-down"></i></a>
+                                                Filtering Mode <a href="javascript:sortbyName();" style="outline:0;"><i class="icon-circle-arrow-down"></i></a>
                                             </th>
                                             <th width="5%">
                                                 <center><a href="javascript:sortbyId();" style="outline:0;"><i class="icon-th-list"></i></a></center>
@@ -639,9 +639,9 @@ function changeBgColorrl(obj, num){
                                             </td>
 											 <td width="20%">
                                           	<select name="adbybyip_ip_road_x_0" class="input" style="width: 110px">
-													<option value="0" <% nvram_match_x("","adbybyip_ip_road_x_0", "0","selected"); %>>直连模式</option>
-													<option value="1" <% nvram_match_x("","adbybyip_ip_road_x_0", "1","selected"); %>>全局模式</option>
-													<option value="2" <% nvram_match_x("","adbybyip_ip_road_x_0", "2","selected"); %>>plus+模式</option>
+													<option value="0" <% nvram_match_x("","adbybyip_ip_road_x_0", "0","selected"); %>>Direct mode</option>
+													<option value="1" <% nvram_match_x("","adbybyip_ip_road_x_0", "1","selected"); %>>Global mode</option>
+													<option value="2" <% nvram_match_x("","adbybyip_ip_road_x_0", "2","selected"); %>>Plus+ mode</option>
 												</select>
                                             </td>
                                             <td width="5%">
@@ -656,10 +656,10 @@ function changeBgColorrl(obj, num){
                                     </table>
 									 <table width="100%" align="center" cellpadding="5" cellspacing="0" class="table">
                                         <tr>
-                                            <th colspan="5" id="GWStatic" style="background-color: #E3E3E3;">第三方过滤规则</th>
+                                            <th colspan="5" id="GWStatic" style="background-color: #E3E3E3;">Third-party Filter Rules</th>
                                         </tr>
                                         <tr>
-                                            <th width="50%">启用第三方过滤规则</th>
+                                            <th width="50%">Enable Third-party Filter Rules</th>
                                             <td width="50%">
                                                 <div class="main_itoggle">
                                                     <div id="adbyby_rules_x_on_of">
@@ -678,10 +678,10 @@ function changeBgColorrl(obj, num){
                                         <tr id="row_rules_caption" style="display:none">
 										 
                                             <th width="85%">
-                                                规则地址 <i class="icon-circle-arrow-down"></i>
+                                                Rule URL <i class="icon-circle-arrow-down"></i>
                                             </th>
 											<th width="10%">
-                                                状态 <i class="icon-circle-arrow-down"></i>
+                                                Status <i class="icon-circle-arrow-down"></i>
                                             </th>
                                             <th width="5%">
                                                 <center><i class="icon-th-list"></i></center>
@@ -693,8 +693,8 @@ function changeBgColorrl(obj, num){
                                             </td>
 											 <td width="10%">
                                           	<select name="adbybyrules_road_x_0" class="input" style="width: 65px">
-													<option value="0" <% nvram_match_x("","adbybyrules_road_x_0", "0","selected"); %>>禁用</option>
-													<option value="1" <% nvram_match_x("","adbybyrules_road_x_0", "1","selected"); %>>启用</option>
+													<option value="0" <% nvram_match_x("","adbybyrules_road_x_0", "0","selected"); %>>Disable</option>
+													<option value="1" <% nvram_match_x("","adbybyrules_road_x_0", "1","selected"); %>>Enable</option>
 												</select>
                                             </td>
                                             <td width="5%">
@@ -710,7 +710,7 @@ function changeBgColorrl(obj, num){
 									<table class="table">
 										<tr>
 											<td colspan="3" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script9')"><span>Plus+ 模式过滤的域名:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script9')"><span>Domains filtered in Plus+ mode:</span></a>
 												<div id="script9">
 													<textarea rows="8" wrap="off" spellcheck="false" maxlength="314571" class="span12" name="scripts.adbyby_adhost.sh" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.adbyby_adhost.sh",""); %></textarea>
 												</div>
@@ -718,7 +718,7 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<td colspan="3" style="border-top: 0 none;">
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script10')"><span>域名白名单:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script10')"><span>Domain whitelist:</span></a>
 												<div id="script10" style="display:none;">
 													<textarea rows="24" wrap="off" spellcheck="false" maxlength="314571" class="span12" name="scripts.adbyby_adesc.sh" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.adbyby_adesc.sh",""); %></textarea>
 												</div>
@@ -726,7 +726,7 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<td colspan="3" style="border-top: 0 none;">
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script11')"><span>IP黑名单:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script11')"><span>IP blacklist:</span></a>
 												<div id="script11" style="display:none;">
 													<textarea rows="24" wrap="off" spellcheck="false" maxlength="314571" class="span12" name="scripts.adbyby_blockip.sh" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.adbyby_blockip.sh",""); %></textarea>
 												</div>
@@ -734,7 +734,7 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<td colspan="3" style="border-top: 0 none;">
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script12')"><span>域名黑名单:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script12')"><span>Domain blacklist:</span></a>
 												<div id="script12" style="display:none;">
 													<textarea rows="24" wrap="off" spellcheck="false" maxlength="314571" class="span12" name="scripts.adbyby_adblack.sh" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.adbyby_adblack.sh",""); %></textarea>
 												</div>
@@ -742,7 +742,7 @@ function changeBgColorrl(obj, num){
 										</tr>
 										<tr>
 											<td colspan="3" style="border-top: 0 none;">
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script13')"><span>用户自定义规则:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script13')"><span>User-defined rules:</span></a>
 												<div id="script13" style="display:none;">
 													<textarea rows="8" wrap="off" spellcheck="false" maxlength="314571" class="span12" name="scripts.adbyby_rules.sh" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.adbyby_rules.sh",""); %></textarea>
 												</div>

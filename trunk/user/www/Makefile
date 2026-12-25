@@ -220,6 +220,7 @@ ifneq ($(CONFIG_FIRMWARE_INCLUDE_DDNSTO),y)
 endif
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_WIREGUARD),y)
 	rm -f $(INSTALLDIR)/www/Advanced_wireguard.asp
+	rm -f $(INSTALLDIR)/www/Advanced_wireguard_srv.asp
 endif
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_ALDRIVER),y)
 	rm -f $(INSTALLDIR)/www/Advanced_aliyundrive.asp
@@ -230,11 +231,11 @@ endif
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_SMARTDNS),y)
 	rm -f $(INSTALLDIR)/www/Advanced_smartdns.asp
 endif
-ifneq ($(CONFIG_FIRMWARE_INCLUDE_SOFTETHERVPN_SERVER),y)
+ifeq ($(filter y,$(CONFIG_FIRMWARE_INCLUDE_OPENVPN) $(CONFIG_FIRMWARE_INCLUDE_SOFTETHERVPN_SERVER)),)
 	rm -f $(INSTALLDIR)/www/vpnsrv.asp
-endif
-ifneq ($(CONFIG_FIRMWARE_INCLUDE_SOFTETHERVPN_CLIENT),y)
 	rm -f $(INSTALLDIR)/www/vpn_clients.asp
+endif
+ifeq ($(filter y,$(CONFIG_FIRMWARE_INCLUDE_OPENVPN) $(CONFIG_FIRMWARE_INCLUDE_SOFTETHERVPN_CLIENT)),)
 	rm -f $(INSTALLDIR)/www/vpncli.asp
 endif
 clean:
