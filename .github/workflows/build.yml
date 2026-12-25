@@ -17,22 +17,10 @@ jobs:
         toolchain: [mipsel-linux-musl]
     steps:
       - uses: actions/checkout@v4
-      - uses: hendrikmuhs/ccache-action@v1.2.15
-        with:
-          key: ${{ matrix.target }}-${{ matrix.toolchain }}
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.20'
-          check-latest: true
-          cache: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 18
-          check-latest: true
       - name: Prepare
         run: |
           sudo apt update
-          sudo apt install -y libtool-bin gperf python3-docutils autopoint gettext ccache
+          sudo apt install -y libtool-bin gperf python3-docutils autopoint gettext ccache unzip cmake gawk flex bison xxd fakeroot kmod cpio build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev
       - name: Build
         run: |
           make ${{ matrix.target }} TOOLCHAIN=${{ matrix.toolchain }}
@@ -47,17 +35,12 @@ jobs:
       contents: write
     if: ${{ github.ref == 'refs/heads/main' }}
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: mipsel-linux-musl
           path: mipsel-linux-musl
       - name: Set Tag Name
         run: echo "TAG_ANME=$(date +%Y%m%d)" >> $GITHUB_ENV
-      - uses: rickstaa/action-create-tag@v1
-        with:
-          tag: ${{ env.TAG_ANME }}
-          force_push_tag: true
       - uses: ncipollo/release-action@v1
         with:
           commit: ${{ github.sha }}
