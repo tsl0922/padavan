@@ -53,7 +53,7 @@ var vpn_clients = [];
 
 function initial(){
 	show_banner(0);
-	show_menu(3, -1, 0);
+	show_menu(5, 21, 1);
 	show_footer();
 
 	if (!found_app_ovpn())

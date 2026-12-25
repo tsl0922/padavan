@@ -383,8 +383,12 @@ function show_banner(L3){
 	show_top_status();
 }
 
-var tabtitle = new Array(20);
-var tablink = new Array(20);
+// WireGuard is the only tunnel service: name the menu after it
+var only_wireguard = found_app_wireguard() && !found_app_aliddns() && !found_app_zerotier() && !found_app_ddnsto();
+var tunnel_title = only_wireguard ? "<#menu5_35#>" : "<#menu5_30#>";
+
+var tabtitle = new Array(21);
+var tablink = new Array(21);
 tabtitle[0] = new Array("", "<#menu5_1_1#>", "<#menu5_1_2#>", "<#menu5_1_3#>", "<#menu5_1_4#>", "<#menu5_1_5#>", "<#menu5_1_6#>");
 tabtitle[1] = new Array("", "<#menu5_1_1#>", "<#menu5_1_2#>", "<#menu5_1_3#>", "<#menu5_1_4#>", "<#menu5_1_5#>", "<#menu5_1_6#>");
 tabtitle[2] = new Array("", "<#menu5_2_1#>", "<#menu5_2_2#>", "<#menu5_2_3#>", "<#menu5_2_4#>", "<#menu5_2_5#>", "<#menu5_2_6#>");
@@ -415,7 +419,7 @@ if (found_app_smartdns()||found_app_adguardhome()){
 }
 
 if (found_app_aliddns()||found_app_zerotier()||found_app_ddnsto()||found_app_wireguard()){
-	tabtitle[16] = new Array("", "<#menu5_30#>");
+	tabtitle[16] = new Array("", tunnel_title);
 }
 if (found_app_aldriver()){
 	tabtitle[17] = new Array("", "<#menu5_36#>");
@@ -493,6 +497,16 @@ if (found_app_frp()){
 	tabtitle[9].push('<#menu5_25_1#>');
 	tablink[9].push('Advanced_frp_log.asp');
 }
+tabtitle[20] = new Array("");
+tablink[20] = new Array("");
+if (found_app_vpnsvr()){
+	tabtitle[20].push("<#menu2#>");
+	tablink[20].push("vpnsrv.asp");
+}
+if (found_app_vpncli()){
+	tabtitle[20].push("<#menu6#>");
+	tablink[20].push("vpncli.asp");
+}
 
 //Level 2 Menu
 menuL2_title = new Array(20)
@@ -522,7 +536,7 @@ if (found_app_smartdns()||found_app_adguardhome()){
 } else menuL2_title.push("");
 
 if (found_app_aliddns()||found_app_zerotier()||found_app_ddnsto()||found_app_wireguard()){
-	menuL2_title.push("<#menu5_30#>");
+	menuL2_title.push(tunnel_title);
 } else menuL2_title.push("");
 
 if (found_app_aldriver()){
@@ -535,6 +549,10 @@ if (found_app_sqm()){
 
 if (found_app_frp()){
 	menuL2_title.push("<#menu5_25#>");
+} else menuL2_title.push("");
+
+if (found_app_vpnsvr()||found_app_vpncli()){
+	menuL2_title.push(found_app_ovpn() ? "OpenVPN / PPTP / L2TP" : "PPTP / L2TP");
 } else menuL2_title.push("");
 
 menuL2_link  = new Array("", tablink[0][1], tablink[1][1], tablink[2][1], tablink[3][1], tablink[4][1], tablink[5][1], tablink[6][1], tablink[7][1], support_2g_radio() ? tablink[8][1] : "Main_EStatus_Content.asp", tablink[9][1]);
@@ -586,21 +604,14 @@ if (found_app_frp()){
 	menuL2_link.push(frp_array[1]);
 } else menuL2_link.push("");
 
-//Level 1 Menu in Gateway, Router mode
-menuL1_title = new Array("", "<#menu1#>", "", "<#menu2#>", "<#menu6#>", "<#menu4#>", "<#menu5_8#>", "<#menu5#>");
-menuL1_link = new Array("", "index.asp", "", "vpnsrv.asp", "vpncli.asp", "Main_TrafficMonitor_realtime.asp", "Advanced_System_Info.asp", "as.asp");
-menuL1_icon = new Array("", "icon-home", "icon-hdd", "icon-retweet", "icon-globe", "icon-tasks", "icon-random", "icon-wrench");
+if (found_app_vpnsvr()||found_app_vpncli()){
+	menuL2_link.push(tablink[20][1]);
+} else menuL2_link.push("");
 
-if (!found_app_vpnsvr()) {
-	menuL1_title[3] = '';
-	menuL1_link[3] = '';
-	menuL1_icon[3] = '';
-}
-if (!found_app_vpncli()) {
-	menuL1_title[4] = '';
-	menuL1_link[4] = '';
-	menuL1_icon[4] = '';
-}
+//Level 1 Menu in Gateway, Router mode
+menuL1_title = new Array("", "<#menu1#>", "", "", "", "<#menu4#>", "<#menu5_8#>", "<#menu5#>");
+menuL1_link = new Array("", "index.asp", "", "", "", "Main_TrafficMonitor_realtime.asp", "Advanced_System_Info.asp", "as.asp");
+menuL1_icon = new Array("", "icon-home", "icon-hdd", "", "", "icon-tasks", "icon-random", "icon-wrench");
 
 function show_menu(L1, L2, L3){
 	var i;
