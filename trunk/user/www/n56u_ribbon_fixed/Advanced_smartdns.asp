@@ -169,16 +169,16 @@ function showMRULESList(){
 	else{
 	    for(var i = 0; i < m_list.length; i++){
 		if(m_list[i][0] == 0)
-		adbybyrulesroad="已禁用";
+		adbybyrulesroad="Disabled";
 		else{
-		adbybyrulesroad="已启用";
+		adbybyrulesroad="Enabled";
 		}
 		if(m_list[i][5] == 0)
-		ipc="禁用";
+		ipc="Disabled";
 		else if(m_list[i][5] == "whitelist"){
-		ipc="白名单";
+		ipc="Whitelist";
 		}else{
-		ipc="黑名单";
+		ipc="Blacklist";
 		}
 		code +='<tr id="rowrl' + i + '">';
 		code +='<td width="10%">&nbsp;' + adbybyrulesroad + '</td>';
@@ -274,25 +274,25 @@ function showMRULESList(){
 						<div>
                             <ul class="nav nav-tabs" style="margin-bottom: 10px;">
                                 <li class="active">
-                                    <a id="tab_sm_cfg" href="#cfg">基本设置</a>
+                                    <a id="tab_sm_cfg" href="#cfg">Basic settings</a>
                                 </li>
 								 <li>
-                                    <a id="tab_sm_exp" href="#exp">默认服务器</a>
+                                    <a id="tab_sm_exp" href="#exp">Default server</a>
                                 <li>
 								 <li>
-                                    <a id="tab_sm_sec" href="#sec">第二服务器</a>
+                                    <a id="tab_sm_sec" href="#sec">Second server</a>
                                 <li>
 								<li>
-                                    <a id="tab_sm_dns" href="#dns">上游服务器</a>
+                                    <a id="tab_sm_dns" href="#dns">Upstream servers</a>
                                 <li>
-                                    <a id="tab_sm_cou" href="#cou">其他设置</a>
+                                    <a id="tab_sm_cou" href="#cou">Other settings</a>
                                 </li>
                             </ul>
                         </div>
                                 <div class="row-fluid">
                                     <div id="tabMenu" class="submenuBlock"></div>
-									<div class="alert alert-info" style="margin: 10px;">SmartDNS是一个本地高性能DNS服务器，支持避免域名污染，支持返回最快IP，支持广告过滤。</br>
-									SmartDNS官方网站:<a href="https://pymumu.github.io/smartdns/">https://pymumu.github.io/smartdns/</a>
+									<div class="alert alert-info" style="margin: 10px;">SmartDNS is a high-performance local DNS server that helps avoid DNS poisoning, returns the fastest IP and supports ad filtering.</br>
+									SmartDNS official website: <a href="https://pymumu.github.io/smartdns/">https://pymumu.github.io/smartdns/</a>
 </div>
 </div>
 <div id="wnd_sm_cfg">
@@ -314,44 +314,44 @@ function showMRULESList(){
                                             </td>
                                         </tr>
 
-                                        <tr> <th>服务器名称</th>
+                                        <tr> <th>Server name</th>
                                             <td>
                                                 <input type="text" maxlength="15" class="input" size="15" name="snds_name" style="width: 200px" value="<% nvram_get_x("","snds_name"); %>" />
                                             </td>
                                         </tr>
 
-                                        <tr> <th>本地端口</th>
+                                        <tr> <th>Local port</th>
                                             <td>
                                                 <input type="text" maxlength="5" class="input" size="15" name="sdns_port" style="width: 200px" value="<% nvram_get_x("", "sdns_port"); %>">
                                             </td>
                                         </tr>
-										 <tr> <th>TCP服务器</th>
+										 <tr> <th>TCP server</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_tcp_server_on_of">
                                                     <input type="checkbox" id="sdns_tcp_server_fake" <% nvram_match_x("", "sdns_tcp_server", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_tcp_server", "0", "value=0"); %>>
                                                 </div>
-                                                </div><span style="color:#888;">支持TCP的53端口重定向到SmartDNS</span></div>
+                                                </div><span style="color:#888;">Allows redirecting TCP port 53 to SmartDNS</span></div>
                                                 <div style="position: absolute; margin-left: -10000px;">
                                                     <input type="radio" value="1" name="sdns_tcp_server" id="sdns_tcp_server_1" <% nvram_match_x("", "sdns_tcp_server", "1", "checked"); %>><#checkbox_Yes#>
                                                     <input type="radio" value="0" name="sdns_tcp_server" id="sdns_tcp_server_0" <% nvram_match_x("", "sdns_tcp_server", "0", "checked"); %>><#checkbox_No#>
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>IPV6服务器</th>
+										<tr> <th>IPv6 server</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_ipv6_server_on_of">
                                                     <input type="checkbox" id="sdns_ipv6_server_fake" <% nvram_match_x("", "sdns_ipv6_server", "1", "value=1 checked"); %><% nvram_match_x("", "sdns_ipv6_server", "0", "value=0"); %>>
                                                 </div>
-                                                </div><span style="color:#888;">支持IPV6的UDP/TCP的53端口重定向到SmartDNS</span></div>
+                                                </div><span style="color:#888;">Allows redirecting IPv6 UDP/TCP port 53 to SmartDNS</span></div>
                                                 <div style="position: absolute; margin-left: -10000px;">
                                                     <input type="radio" value="1" name="sdns_ipv6_server" id="sdns_ipv6_server_1" <% nvram_match_x("", "sdns_ipv6_server", "1", "checked"); %>><#checkbox_Yes#>
                                                     <input type="radio" value="0" name="sdns_ipv6_server" id="sdns_ipv6_server_0" <% nvram_match_x("", "sdns_ipv6_server", "0", "checked"); %>><#checkbox_No#>
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>双栈IP优选</th>
+										<tr> <th>Dual-stack IP selection</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="snds_ip_change_on_of">
@@ -364,12 +364,12 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th width="50%">双栈IP优选阈值</th>
+										<tr> <th width="50%">Dual-stack IP selection threshold</th>
                                             <td>
-                                                <input type="text" maxlength="64" class="input" size="64" name="snds_ip_change_time" style="width: 50px" value="<% nvram_get_x("", "snds_ip_change_time"); %>"> 毫秒（0-100）
+                                                <input type="text" maxlength="64" class="input" size="64" name="snds_ip_change_time" style="width: 50px" value="<% nvram_get_x("", "snds_ip_change_time"); %>"> ms (0-100)
                                             </td>
                                         </tr>
-										<tr> <th>禁用IPV6解析</th>
+										<tr> <th>Disable IPv6 resolution</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_ipv6_on_of">
@@ -382,23 +382,23 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-											<th>重定向</th>
+											<th>Redirect</th>
 											<td>
 												<select name="snds_redirect" class="input" style="width: 200px">
-													<option value="0" <% nvram_match_x("","snds_redirect", "0","selected"); %>>无</option>
-													<option value="1" <% nvram_match_x("","snds_redirect", "1","selected"); %>>作为dnsmasq的上游服务器</option>
-													<option value="2" <% nvram_match_x("","snds_redirect", "2","selected"); %>>重定向53端口到SmartDns</option>
+													<option value="0" <% nvram_match_x("","snds_redirect", "0","selected"); %>>None</option>
+													<option value="1" <% nvram_match_x("","snds_redirect", "1","selected"); %>>As upstream server for dnsmasq</option>
+													<option value="2" <% nvram_match_x("","snds_redirect", "2","selected"); %>>Redirect port 53 to SmartDNS</option>
 												</select>
 											</td>
 										</tr>
-                                        <tr> <th>域名查询结果缓存个数</th>
+                                        <tr> <th>DNS cache size (entries)</th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="15" name="snds_cache" style="width: 200px" value="<% nvram_get_x("", "snds_cache"); %>">
-                                                <div><span style="color:#888;">0为禁用缓存功能</span></div>
+                                                <div><span style="color:#888;">0 disables the cache</span></div>
                                             </td>
                                         </tr>
                                         </tr>
-											<th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,3);">缓存持久化服务功能</a></th>
+											<th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,3);">Persistent cache</a></th>
 											<td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_cache_persist_on_of">
@@ -411,27 +411,27 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>缓存可用时间</th>
+										<tr> <th>Cache TTL</th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="15" name="sdns_ttl" style="width: 200px" value="<% nvram_get_x("", "sdns_ttl"); %>">
-                                                <div><span style="color:#888;">单位：秒，需大于0的数字</span></div>
+                                                <div><span style="color:#888;">In seconds, must be greater than 0</span></div>
                                             </td>
                                         </tr>
-										<tr> <th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,1);">缓存更新阈值</a></th>
+										<tr> <th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,1);">Minimum cache TTL</a></th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="15" name="sdns_ttl_min" style="width: 200px" value="<% nvram_get_x("", "sdns_ttl_min"); %>">
-												<div><span style="color:#888;">单位：秒，需大于0的数字</span></div>
+												<div><span style="color:#888;">In seconds, must be greater than 0</span></div>
                                             </td>
                                         </tr>
-										<tr> <th>缓存时间上限</th>
+										<tr> <th>Maximum cache TTL</th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="15" name="sdns_ttl_max" style="width: 200px" value="<% nvram_get_x("", "sdns_ttl_max"); %>">
-												<div><span style="color:#888;">单位：秒，需大于0的数字</span></div>
+												<div><span style="color:#888;">In seconds, must be greater than 0</span></div>
                                             </td>
                                         </tr>
 										<tr>
 										     <th>
-										     <a class="help_tooltip" href="javascript: void(0)" onmouseover="openTooltip(this, 3, 2);">域名预先获取功能</a></th>
+										     <a class="help_tooltip" href="javascript: void(0)" onmouseover="openTooltip(this, 3, 2);">Domain prefetch</a></th>
                                              <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_www_on_of">
@@ -443,7 +443,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,4);">过期缓存服务功能</a></th>
+										<tr> <th><a class="help_tooltip"  href="javascript:void(0);" onmouseover="openTooltip(this,3,4);">Serve expired cache</a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_exp_on_of">
@@ -455,19 +455,19 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>过期缓存回应阈值</th>
+										<tr> <th>Expired cache lifetime</th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="15" name="sdns_exp_ttl" style="width: 200px" value="<% nvram_get_x("", "sdns_exp_ttl"); %>">
-												<div><span style="color:#888;">失效不足此时长的过期缓存可用。0为不限时</span></div>
+												<div><span style="color:#888;">Expired entries can still be used for this long after they expire. 0 = no limit</span></div>
                                             </td>
                                         </tr>
-										<tr> <th>回应的过期缓存可用时间</th>
+										<tr> <th>TTL of expired replies</th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="15" name="sdns_exp_ttl_max" style="width: 200px" value="<% nvram_get_x("", "sdns_exp_ttl_max"); %>">
-												<div><span style="color:#888;">过期缓存更新前的临时可用时间。0为不限时</span></div>
+												<div><span style="color:#888;">Temporary TTL of an expired entry until it is refreshed. 0 = no limit</span></div>
                                             </td>
                                         </tr>
-										<tr> <th>加载ChnrouteIP为白名单</th>
+										<tr> <th>Load Chnroute IPs as whitelist</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="ss_white_on_of">
@@ -478,11 +478,11 @@ function showMRULESList(){
                                                     <input type="radio" value="1" name="ss_white" id="ss_white_1" <% nvram_match_x("", "ss_white", "1", "checked"); %>><#checkbox_Yes#>
                                                     <input type="radio" value="0" name="ss_white" id="ss_white_0" <% nvram_match_x("", "ss_white", "0", "checked"); %>><#checkbox_No#>
                                                 </div>
-												<div><span style="color:#888;">此项可配合科学上网来实现大陆IP才走国内DNS</span></div>
-												<div><span style="color:#888;">需在上游服务器国内组中开启白名单过滤[-whitelist-ip]</span></div>
+												<div><span style="color:#888;">Can be combined with a proxy so that domestic DNS is used only for mainland China IPs</span></div>
+												<div><span style="color:#888;">Requires whitelist filtering [-whitelist-ip] on the domestic upstream server group</span></div>
                                             </td>
                                         </tr>
-										<tr> <th>加载ChnrouteIP为黑名单</th>
+										<tr> <th>Load Chnroute IPs as blacklist</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="ss_black_on_of">
@@ -493,8 +493,8 @@ function showMRULESList(){
                                                     <input type="radio" value="1" name="ss_black" id="ss_black_1" <% nvram_match_x("", "ss_black", "1", "checked"); %>><#checkbox_Yes#>
                                                     <input type="radio" value="0" name="ss_black" id="ss_black_0" <% nvram_match_x("", "ss_black", "0", "checked"); %>><#checkbox_No#>
                                                 </div>
-												<div><span style="color:#888;">此项可配合科学上网来实现大陆IP禁止走国外DNS</span></div>
-												<div><span style="color:#888;">需在上游服务器国外组中开启黑名单过滤[-blacklist-ip]</span></div>
+												<div><span style="color:#888;">Can be combined with a proxy so that foreign DNS is not used for mainland China IPs</span></div>
+												<div><span style="color:#888;">Requires blacklist filtering [-blacklist-ip] on the foreign upstream server group</span></div>
                                             </td>
                                         </tr>
 										
@@ -502,7 +502,7 @@ function showMRULESList(){
 										</div>
 <div id="wnd_sm_exp">
 <table width="100%" cellpadding="2" cellspacing="0" class="table">
-<tr> <th>跳过测速</th>
+<tr> <th>Skip speed check</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_speed_on_of">
@@ -515,7 +515,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-<tr> <th>跳过address规则</th>
+<tr> <th>Skip address rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_address_on_of">
@@ -528,7 +528,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-<tr> <th>跳过nameserver规则</th>
+<tr> <th>Skip nameserver rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_ns_on_of">
@@ -541,7 +541,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-<tr> <th>跳过ipset规则</th>
+<tr> <th>Skip ipset rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_ipset_on_of">
@@ -554,7 +554,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-<tr> <th>跳过address SOA(#)规则</th>
+<tr> <th>Skip address SOA(#) rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdns_as_on_of">
@@ -572,7 +572,7 @@ function showMRULESList(){
 										</div>
 										<div id="wnd_sm_sec">
 										<table width="100%" cellpadding="2" cellspacing="0" class="table">
-										<tr> <th width="50%">启用</th>
+										<tr> <th width="50%">Enable</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_enable_on_of">
@@ -585,13 +585,13 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>本地端口</th>
+										<tr> <th>Local port</th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="64" name="sdnse_port" style="width: 200px" value="<% nvram_get_x("", "sdnse_port"); %>">
 										
                                             </td>
                                         </tr>
-										<tr> <th>TCP服务器</th>
+										<tr> <th>TCP server</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_tcp_on_of">
@@ -605,7 +605,7 @@ function showMRULESList(){
                                             </td>
                                         </tr>
 										
-										<tr> <th>跳过测速</th>
+										<tr> <th>Skip speed check</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_speed_on_of">
@@ -618,13 +618,13 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th width="50%">服务器组</th>
+										<tr> <th width="50%">Server group</th>
                                             <td>
                                                 <input type="text" maxlength="64" class="input" size="64" name="sdnse_name" placeholder="default" style="width: 200px" value="<% nvram_get_x("", "sdnse_name"); %>">
-												<div><span style="color:#888;">使用指定服务器组查询，比如office, home</span></div>
+												<div><span style="color:#888;">Use the given server group for queries, e.g. office, home</span></div>
                                             </td>
                                         </tr>
-										<tr> <th>跳过address规则</th>
+										<tr> <th>Skip address rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_address_on_of">
@@ -637,7 +637,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>跳过nameserver规则</th>
+										<tr> <th>Skip nameserver rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_ns_on_of">
@@ -650,7 +650,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>跳过ipset规则</th>
+										<tr> <th>Skip ipset rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_ipset_on_of">
@@ -663,7 +663,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>跳过address SOA(#)规则</th>
+										<tr> <th>Skip address SOA(#) rules</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_as_on_of">
@@ -676,7 +676,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>跳过双栈优选</th>
+										<tr> <th>Skip dual-stack selection</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_ipc_on_of">
@@ -689,7 +689,7 @@ function showMRULESList(){
                                                 </div>
                                             </td>
                                         </tr>
-										<tr> <th>跳过cache</th>
+										<tr> <th>Skip cache</th>
                                             <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnse_cache_on_of">
@@ -709,7 +709,7 @@ function showMRULESList(){
 										<table width="100%" cellpadding="4" cellspacing="0" class="table">
 										<tbody>
                                         <tr>
-                                         <th width="50%">启用:</th>
+                                         <th width="50%">Enable:</th>
 										 <td>
                                                 <div class="main_itoggle">
                                                 <div id="sdnss_enable_x_0_on_of">
@@ -723,25 +723,25 @@ function showMRULESList(){
                                             </td>
 											</tr>
                                         <tr>
-                                         <th>上游名称:</th>
+                                         <th>Upstream name:</th>
 										 <td>
                                                 <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_name_x_0" value="<% nvram_get_x("", "sdnss_name_x_0"); %>" onKeyPress="return is_string(this,event);"/>
                                             </td>
 											</tr>
                                         <tr>
-                                         <th>上游地址:</th>
+                                         <th>Upstream address:</th>
 										 <td>
                                                 <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_ip_x_0" value="<% nvram_get_x("", "sdnss_ip_x_0"); %>" onKeyPress="return is_string(this,event);"/>
                                             </td>
 											</tr>
                                         <tr>
-                                         <th>上游服务器端口:</th>
+                                         <th>Upstream server port:</th>
 										 <td>
                                                 <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_port_x_0" value="default" onKeyPress="return is_string(this,event);"/>
 											</td>
 											 </tr>
                                         <tr>
-                                         <th>上游类型</th>
+                                         <th>Upstream type</th>
 										 <td>
                                           	<select name="sdnss_type_x_0" class="input" style="width: 200px">
 													<option value="tcp" <% nvram_match_x("","sdnss_type_x_0", "0","selected"); %>>tcp</option>
@@ -752,34 +752,34 @@ function showMRULESList(){
                                             </td>
 											</tr>
                                         <tr>
-                                         <th>IP过滤</th>
+                                         <th>IP filter</th>
 										 <td>
                                           	<select name="sdnss_ipc_x_0" class="input" style="width: 200px">
-													<option value="0" <% nvram_match_x("","sdnss_ipc_x_0", "0","selected"); %>>禁用</option>
-													<option value="whitelist" <% nvram_match_x("","sdnss_ipc_x_0", "whitelist","selected"); %>>白名单</option>
-													<option value="blacklist" <% nvram_match_x("","sdnss_ipc_x_0", "blacklist","selected"); %>>黑名单</option>
+													<option value="0" <% nvram_match_x("","sdnss_ipc_x_0", "0","selected"); %>>Disabled</option>
+													<option value="whitelist" <% nvram_match_x("","sdnss_ipc_x_0", "whitelist","selected"); %>>Whitelist</option>
+													<option value="blacklist" <% nvram_match_x("","sdnss_ipc_x_0", "blacklist","selected"); %>>Blacklist</option>
 												</select>
                                             </td>
                                             </tr>
-											<tr><th colspan="2" style="background-color: #E3E3E3;">指定服务器组可用于单独解析gfwlist,如果不需要配合SS解析gfwlist,可以不填</th></tr>
+											<tr><th colspan="2" style="background-color: #E3E3E3;">A server group can be used to resolve gfwlist separately. Leave empty if you do not resolve gfwlist together with SS</th></tr>
 											 <tr>
-											 <th>服务器组(留空为不指定):</th>
+											 <th>Server group (empty = none):</th>
 										 <td>
                                                 <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_named_x_0" value="<% nvram_get_x("", "sdnss_named_x_0"); %>" />
 											</td>
 											 </tr>
 											  <tr>
-											 <th>加入ipset(解析gfwlist要用):</th>
+											 <th>Add to ipset (needed for resolving gfwlist):</th>
 										 <td>
-                                                <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_ipset_x_0" value="<% nvram_get_x("", "sdnss_ipset_x_0"); %>" />注意IP直接填,如果是域名:例如https://ndns.233py.com/dns-query 只填写ndns.233py.com就可以了.
+                                                <input type="text" maxlength="255" class="span12" style="width: 200px" size="200" name="sdnss_ipset_x_0" value="<% nvram_get_x("", "sdnss_ipset_x_0"); %>" />Note: enter an IP directly. For a domain such as https://ndns.233py.com/dns-query enter only ndns.233py.com.
 											</td>
 											 </tr>
 											 <tr>
-											 <th>将服务器从默认组中排除</th>
+											 <th>Exclude server from the default group</th>
 										 <td>
                                           	<select name="sdnss_non_x_0" class="input" style="width: 200px">
-													<option value="0" <% nvram_match_x("","sdnss_non_x_0", "0","selected"); %>>否</option>
-													<option value="1" <% nvram_match_x("","sdnss_non_x_0", "1","selected"); %>>是</option>
+													<option value="0" <% nvram_match_x("","sdnss_non_x_0", "0","selected"); %>>No</option>
+													<option value="1" <% nvram_match_x("","sdnss_non_x_0", "1","selected"); %>>Yes</option>
 												</select>
                                             </td>
                                             </tr>
@@ -787,7 +787,7 @@ function showMRULESList(){
 											</table>
 											<table width="100%" align="center" cellpadding="0" cellspacing="0" class="table">
                                         <tr>
-                                            <td><center><input name="ManualRULESList2" type="submit" class="btn btn-primary" style="width: 100px" onclick="return markGroupRULES(this, 64, ' Add ');" value="保存上游"/></center></td>										
+                                            <td><center><input name="ManualRULESList2" type="submit" class="btn btn-primary" style="width: 100px" onclick="return markGroupRULES(this, 64, ' Add ');" value="Save"/></center></td>										
                                         </tr>
 										
 										</table>
@@ -795,22 +795,22 @@ function showMRULESList(){
                                         <tr id="row_rules_caption">
 										 
                                             <th width="10%">
-                                                启用 <i class="icon-circle-arrow-down"></i>
+                                                Enable <i class="icon-circle-arrow-down"></i>
                                             </th>
 											<th width="20%">
-                                                名称 <i class="icon-circle-arrow-down"></i>
+                                                Name <i class="icon-circle-arrow-down"></i>
                                             </th>
 											<th width="25%">
-                                                地址 <i class="icon-circle-arrow-down"></i>
+                                                Address <i class="icon-circle-arrow-down"></i>
                                             </th>
 											<th width="10%">
-                                                端口 <i class="icon-circle-arrow-down"></i>
+                                                Port <i class="icon-circle-arrow-down"></i>
                                             </th>
 											<th width="10%">
-                                                协议 <i class="icon-circle-arrow-down"></i>
+                                                Protocol <i class="icon-circle-arrow-down"></i>
                                             </th>
 											<th width="15%">
-                                                过滤 <i class="icon-circle-arrow-down"></i>
+                                                Filter <i class="icon-circle-arrow-down"></i>
                                             </th>
                                             <th width="5%">
                                                 <center><i class="icon-th-list"></i></center>
@@ -827,7 +827,7 @@ function showMRULESList(){
 										<table width="100%" cellpadding="2" cellspacing="0" class="table">
 										<tr>
 											<td colspan="7" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script9')"><span>域名地址:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script9')"><span>Domain addresses:</span></a>
 												<div id="script9" style="display:none;">
 													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_address.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_address.conf",""); %></textarea>
 												</div>
@@ -835,7 +835,7 @@ function showMRULESList(){
 										</tr>
 										<tr>
 											<td colspan="6" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script10')"><span>IP黑名单:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script10')"><span>IP blacklist:</span></a>
 												<div id="script10" style="display:none;">
 													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_blacklist-ip.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_blacklist-ip.conf",""); %></textarea>
 												</div>
@@ -843,7 +843,7 @@ function showMRULESList(){
 										</tr>
 										<tr>
 											<td colspan="6" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script12')"><span>IP白名单:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script12')"><span>IP whitelist:</span></a>
 												<div id="script12" style="display:none;">
 													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_whitelist-ip.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_whitelist-ip.conf",""); %></textarea>
 												</div>
@@ -851,13 +851,13 @@ function showMRULESList(){
 										</tr>
 										<tr>
 											<td colspan="6" >
-												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script11')"><span>自定义设置:</span></a>
+												<i class="icon-hand-right"></i> <a href="javascript:spoiler_toggle('script11')"><span>Custom settings:</span></a>
 												<div id="script11">
 													<textarea rows="8" wrap="off" spellcheck="false" class="span12" name="scripts.smartdns_custom.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.smartdns_custom.conf",""); %></textarea>
 												</div>
 											</td>
 										</tr>
-										<tr> <th>生成coredump
+										<tr> <th>Generate coredump
 										</th>
                                             <td>
                                                 <div class="main_itoggle">
